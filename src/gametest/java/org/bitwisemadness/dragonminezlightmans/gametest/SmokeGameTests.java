@@ -2,9 +2,9 @@ package org.bitwisemadness.dragonminezlightmans.gametest;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.fml.ModList;
 import org.bitwisemadness.dragonminezlightmans.DragonMineZLightmans;
 
 /**

@@ -1,7 +1,10 @@
 package org.bitwisemadness.dragonminezlightmans;
 
 import com.mojang.logging.LogUtils;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChains;
 import org.slf4j.Logger;
 
 /**
@@ -12,11 +15,12 @@ import org.slf4j.Logger;
  * (DragonMine Z, DMZ Sparking, Lightman's Currency - without them there is
  * nothing to bridge): trades that cost or pay emeralds cost and pay
  * Lightman's Currency coin items instead (issue #1), money displays as Zeni
- * totals behind a server config toggle (issue #2), and DragonMine Z and DMZ
- * Sparking hostile mobs drop Lightman's Currency coins (issue #3). This class
- * carries the identity constants every other class references; feature
- * wiring (event subscribers, mixins, config) lives in its own classes as
- * each feature lands.</p>
+ * totals behind a server config toggle (issue #2), DragonMine Z and DMZ
+ * Sparking hostile mobs drop Lightman's Currency coins (issue #3), and the
+ * pack's own Pol and Dokuro currency chains register with Lightman's
+ * Currency (issue #5). This class carries the identity constants every other
+ * class references; feature wiring (event subscribers, mixins, config) lives
+ * in its own classes as each feature lands.</p>
  */
 @Mod(DragonMineZLightmans.MOD_ID)
 public final class DragonMineZLightmans {
@@ -25,6 +29,12 @@ public final class DragonMineZLightmans {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public DragonMineZLightmans() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModItems.ITEMS.register(modBus);
+        // The chain load hooks subscribe themselves on the Forge bus; the
+        // coin creative tab event is mod-bus and client-only, so it wires
+        // here beside the item registry.
+        modBus.addListener(CurrencyChains::onCreativeTabContents);
         LOGGER.info("DragonMine Z: Lightman's Currency Support initialized");
     }
 }
