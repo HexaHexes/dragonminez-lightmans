@@ -11,8 +11,8 @@ restating them.
 
 Bridges DragonMine Z and DMZ Sparking with Lightman's Currency: emerald-side
 trades pay in coin items, money displays as Zeni totals (Ƶ/CƵ/AƵ) behind a
-default-on server toggle, and the two mods' hostile mobs drop Lightman's
-Currency coins through LC's own tiered droplist.
+default-on server toggle, and humanoid monsters drop Lightman's Currency
+coins through LC's own tiered droplist (also behind a default-on toggle).
 
 **Dependencies**
 - Required: Minecraft 1.20.1, Forge 47.x, DragonMine Z 2.2+ (`maven.modrinth:dragonminez`), DMZ Sparking 1.5+ (`curse.maven:dmzsparking-1663613`), Lightman's Currency 1.20.1-2.3+ (`curse.maven:lightmans-currency-472521`). All three are mandatory in `mods.toml` - the mod cannot run without them - but the jar never embeds them (`compileOnly` only).
@@ -27,7 +27,8 @@ Currency (no mandatory deps of its own) - the exact mod graph the pack runs.
 
 **Gotchas**
 - The coin-drop integration registers a `DroplistConfigGenerator.registerEntityListener` in the mod constructor (before LC loads its config at `FMLCommonSetupEvent`). LC's saved config WINS over listener defaults: an existing `lightmanscurrency-common.txt` with a populated `[loot.entities.lists]` section will not absorb the new defaults - existing installs must delete that section (or add the entities by hand), fresh installs seed automatically. Document this in the release notes for issue #3.
+- The humanoid-only gate (`humanoidDropsOnly`, default on) cannot live in LC's config lists - they express membership ("T3=[...]"), not exclusion - so it is a source-scoped mixin into LC's drop funnel (`LootManager.onEntityDeath`) that early-returns for untagged entity types while the toggle is on. The roster is the entity-type tag `#dragonminez_lightmans:coin_drop_humanoids` (vanilla + DMZ + Sparking defaults, datapack-overridable).
 - Trade conversion is source-scoped mixins, never a global `MerchantOffer` funnel: DMZ's `NamekVillagerEntity$CustomTrade.createOffer`, `CapsuleCorpMapTrade`, `DemonVillagersEntity$BugTrade` and Sparking's `Trade.build(Offer, int)` (both `give` and `get` sides). The precedent bridge is `HexaHexes/lightmans-tensura` (`MerchantOfferMixin`, `StackConversion`, `CoinMap`).
 - The production jar is SRG-reobfuscated (`reobfJar`), so mixins carry a refmap (`dragonminez_lightmans.refmap.json`) and `mixin.env.remapRefMap` properties in every run - the forge-line divergence from docs/mixin-rules.md's NeoForge-scoped no-refmap rule.
 - Client-array mixins load nowhere in CI (gametests run a dedicated server): never `@Shadow` inherited Minecraft members, and launch `runClient` once before a release - full rules in `docs/mixin-rules.md`.
-- No server config exists yet (the `zeniNaming` toggle lands with issue #2). When it does: add its `world/serverconfig/dragonminez_lightmans-server.toml` to the `runGameTestServer` `doFirst` deletes and register the night-config watch removal in `GameTestServerFixes` (neoforge-mod-template#116 lost-update race) - both are already called out in those files.
+- No server config exists yet. Two default-on toggles land later: `zeniNaming` (issue #2) and `humanoidDropsOnly` (issue #3), both in `dragonminez_lightmans-server.toml` - whichever issue lands first registers the file, the other adds its key. When it does: add its `world/serverconfig/dragonminez_lightmans-server.toml` to the `runGameTestServer` `doFirst` deletes and register the night-config watch removal in `GameTestServerFixes` (neoforge-mod-template#116 lost-update race) - both are already called out in those files.
