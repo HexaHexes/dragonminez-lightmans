@@ -1,0 +1,68 @@
+# Mod metadata file. Values written in dollar-brace form are replaced at build
+# time from gradle.properties (see generateModMetadata in build.gradle), so mod
+# identity is edited in one place only.
+# Schema: https://mcforge.readthedocs.io/en/1.20.1/gettingstarted/metadata/
+# (Forge reads [[dependencies.<modid>]] as mandatory/versionRange/ordering/side
+# and [modproperties.<modid>] for extra mod properties.)
+
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+# Server-authoritative: without this, MATCH_VERSION (the default) flags the
+# mod as incompatible on the connection screen when the server has it and the
+# client does not - IGNORE_SERVER_VERSION is Forge's documented setting for a
+# mod players need not install (dragonminez-ftb issue #7).
+displayTest = "IGNORE_SERVER_VERSION"
+description = '''${mod_description}'''
+
+[modproperties.${mod_id}]
+# Optional: background texture for this mod's Configured config screen (see the
+# In-game config editing section of README.md). Any existing texture works.
+configuredBackground = "minecraft:textures/block/stone.png"
+
+[[dependencies.${mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+# This mod exists only beside its integration targets, so all three are
+# mandatory: without DragonMine Z there is nothing to bridge, without DMZ
+# Sparking its saga trades and roster are missing, and without Lightman's
+# Currency there are no coins to pay or drop. The GameTest run stages all of
+# them plus DragonMine Z's own mandatory dependencies (gametestMods in
+# build.gradle), so the headless run loads the same graph the pack does.
+[[dependencies.${mod_id}]]
+modId = "dragonminez"
+mandatory = true
+versionRange = "[2.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "dmzsparking"
+mandatory = true
+versionRange = "[1.5,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "lightmanscurrency"
+mandatory = true
+versionRange = "[1.20.1-2.3,)"
+ordering = "AFTER"
+side = "BOTH"
