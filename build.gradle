@@ -231,7 +231,14 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     // with a fresh world (delete run/world) to roll a new position.
     timeout = java.time.Duration.ofMinutes(10)
 
-    def expectedTests = 8
+    // SERVER configs live under world/serverconfig/; drop ours before the run
+    // so the harness always boots the shipped defaults - a leftover file would
+    // carry stale toggle values (dokuroEnabled/polEnabled) into the tests.
+    doFirst {
+        delete 'run/world/serverconfig/dragonminez_lightmans-server.toml'
+    }
+
+    def expectedTests = 12
     doLast {
         def log = file('run/logs/latest.log')
         if (!log.exists()) {
