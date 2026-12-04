@@ -2,8 +2,11 @@ package org.bitwisemadness.dragonminezlightmans;
 
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
 import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChains;
 import org.slf4j.Logger;
 
@@ -35,6 +38,10 @@ public final class DragonMineZLightmans {
         // coin creative tab event is mod-bus and client-only, so it wires
         // here beside the item registry.
         modBus.addListener(CurrencyChains::onCreativeTabContents);
+        // Issue #1 lands the mod's first config: the two currency toggles
+        // in the shared dragonminez_lightmans-server.toml.
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC,
+                "dragonminez_lightmans-server.toml");
         LOGGER.info("DragonMine Z: Lightman's Currency Support initialized");
     }
 }

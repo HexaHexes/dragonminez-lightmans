@@ -1,11 +1,14 @@
 package org.bitwisemadness.dragonminezlightmans.gametest;
 
+import com.electronwill.nightconfig.core.file.FileWatcher;
 import java.io.File;
 import java.lang.reflect.Field;
+import java.nio.file.Paths;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.Services;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -26,14 +29,13 @@ import org.bitwisemadness.dragonminezlightmans.DragonMineZLightmans;
  * empty {@code Optional}), so the still-null profile repository underneath is
  * never touched.</p>
  *
- * <p>When this mod gains a server config (issue #2), add a
- * {@code ServerStartedEvent} handler here that removes the config file's
- * night-config watch (paths under {@code ./world/serverconfig/}): every config
- * {@code set()} autosaves and the watcher reloads on its own thread, a reload
- * can revert a value a test just flipped, and removing the watch makes memory
- * the single writer for the run (the lost-update storm documented in
- * neoforge-mod-template#116). Production keeps live reload because this class
- * ships only in the gametest source set.</p>
+ * <p>The server config's night-config watch is dropped by
+ * {@link #onServerStarted(ServerStartedEvent)}: every config {@code set()}
+ * autosaves and the watcher reloads on its own thread, so a reload straddling
+ * a test's flip reverts the value - the lost-update storm documented in
+ * neoforge-mod-template#116. Removing the watch makes memory the single
+ * writer for the run; production keeps live reload because this class ships
+ * only in the gametest source set.</p>
  */
 @Mod.EventBusSubscriber(modid = DragonMineZLightmans.MOD_ID)
 public final class GameTestServerFixes {
@@ -62,5 +64,22 @@ public final class GameTestServerFixes {
                     "GameTest profile-cache setup failed - staged mods assume a real server",
                     reflectionFailure);
         }
+    }
+
+    /**
+     * Drops the live-reload watch on this mod's server config before the
+     * first test tick (neoforge-mod-template#116). Every config
+     * {@code set()} autosaves and the watcher reloads on its own thread, so
+     * a reload straddling a test's flip reverts the value - the lost-update
+     * storm. A GameTest run only ever touches config from the server
+     * thread; production keeps live reload because this class ships only in
+     * the gametest source set.
+     *
+     * @param event the server-started signal, after configs are loaded
+     */
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event) {
+        FileWatcher.defaultInstance().removeWatch(
+                Paths.get("./world/serverconfig/dragonminez_lightmans-server.toml"));
     }
 }

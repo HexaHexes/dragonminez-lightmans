@@ -1,0 +1,65 @@
+package org.bitwisemadness.dragonminezlightmans.config;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/**
+ * The mod's SERVER configuration - issue #1 lands the first two keys of the
+ * shared {@code dragonminez_lightmans-server.toml}: the currency toggles that
+ * decide whether the pack's custom ladders are ever emitted. Issue #2
+ * ({@code zeniNaming}) and issue #3 ({@code humanoidDropsOnly}) add their
+ * keys to the same spec.
+ *
+ * <p>Both toggles are server policy, not client preference and not a
+ * per-world datapack: a disabled currency makes every trade and drop that
+ * would have paid in it pay in Zeni instead (same material, same counts) -
+ * the chains themselves stay registered either way, so held coins remain
+ * depositable money (ruling in issue #1).</p>
+ *
+ * <p>Values are read live through {@link ForgeConfigSpec.ConfigValue#get()}
+ * at each conversion, so a config reload applies to the next trade built.
+ * Conversion only ever runs with a server world loaded, where the spec is
+ * always present.</p>
+ */
+public final class ServerConfig {
+
+    /** Server key: whether Dokuro is ever emitted (default on). */
+    public static final String DOKURO_ENABLED_KEY = "dokuroEnabled";
+
+    /** Server key: whether Pol is ever emitted (default on). */
+    public static final String POL_ENABLED_KEY = "polEnabled";
+
+    private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
+
+    /** Whether trades and drops may pay in the Dokuro ladder. */
+    public static final ForgeConfigSpec.BooleanValue DOKURO_ENABLED =
+            SERVER.comment("Pay trades and drop coins in Dokuro (the Namek, New Namek and "
+                            + "Demon Realm currency). Off = those emissions fall back to Zeni "
+                            + "- same material, same counts; the chain itself stays "
+                            + "registered, so held Dokuro remains depositable money.")
+                    .define(DOKURO_ENABLED_KEY, true);
+
+    /** Whether trades and drops may pay in the Pol ladder. */
+    public static final ForgeConfigSpec.BooleanValue POL_ENABLED =
+            SERVER.comment("Pay trades and drop coins in Pol (the Frieza Army worlds' "
+                            + "currency: Vegeta, New Vegeta, Frost Origin, Space, Ship "
+                            + "Interiors). Off = those emissions fall back to Zeni - same "
+                            + "material, same counts; the chain itself stays registered, so "
+                            + "held Pol remains depositable money.")
+                    .define(POL_ENABLED_KEY, true);
+
+    /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
+    public static final ForgeConfigSpec SPEC = SERVER.build();
+
+    private ServerConfig() {
+    }
+
+    /** Whether Dokuro emissions are allowed right now (live read, default on). */
+    public static boolean dokuroEnabled() {
+        return DOKURO_ENABLED.get();
+    }
+
+    /** Whether Pol emissions are allowed right now (live read, default on). */
+    public static boolean polEnabled() {
+        return POL_ENABLED.get();
+    }
+}
