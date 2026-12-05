@@ -238,7 +238,7 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
         delete 'run/world/serverconfig/dragonminez_lightmans-server.toml'
     }
 
-    def expectedTests = 12
+    def expectedTests = 13
     doLast {
         def log = file('run/logs/latest.log')
         if (!log.exists()) {

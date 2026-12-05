@@ -28,6 +28,9 @@ public final class ServerConfig {
     /** Server key: whether Pol is ever emitted (default on). */
     public static final String POL_ENABLED_KEY = "polEnabled";
 
+    /** Server key: whether LC's money reads as Zeni (default on). */
+    public static final String ZENI_NAMING_KEY = "zeniNaming";
+
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
     /** Whether trades and drops may pay in the Dokuro ladder. */
@@ -47,6 +50,15 @@ public final class ServerConfig {
                             + "held Pol remains depositable money.")
                     .define(POL_ENABLED_KEY, true);
 
+    /** Whether money totals and coin names read as Zeni (default on). */
+    public static final ForgeConfigSpec.BooleanValue ZENI_NAMING =
+            SERVER.comment("Show Lightman's Currency money totals with the pack's currency "
+                            + "symbols and grouping (Z 24,000,000, C-Z, A-Z, D-Z, P-Z) and "
+                            + "name the coin items after the pack's currencies (Copper Zeni, "
+                            + "Antique Copper Zeni, ...). Off = Lightman's Currency's stock "
+                            + "display and stock coin names, byte for byte.")
+                    .define(ZENI_NAMING_KEY, true);
+
     /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
     public static final ForgeConfigSpec SPEC = SERVER.build();
 
@@ -61,5 +73,10 @@ public final class ServerConfig {
     /** Whether Pol emissions are allowed right now (live read, default on). */
     public static boolean polEnabled() {
         return POL_ENABLED.get();
+    }
+
+    /** Whether money reads as Zeni right now (live read, default on). */
+    public static boolean zeniNaming() {
+        return ZENI_NAMING.get();
     }
 }

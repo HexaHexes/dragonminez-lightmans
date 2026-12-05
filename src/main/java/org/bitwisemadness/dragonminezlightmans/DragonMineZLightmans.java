@@ -8,6 +8,7 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
 import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChains;
+import org.bitwisemadness.dragonminezlightmans.network.ZeniNamingChannel;
 import org.slf4j.Logger;
 
 /**
@@ -42,6 +43,9 @@ public final class DragonMineZLightmans {
         // in the shared dragonminez_lightmans-server.toml.
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC,
                 "dragonminez_lightmans-server.toml");
+        // Issue #2's login flag rides a channel created here, on both
+        // physical sides, before any handshake can advertise it.
+        ZeniNamingChannel.register();
         LOGGER.info("DragonMine Z: Lightman's Currency Support initialized");
     }
 }
