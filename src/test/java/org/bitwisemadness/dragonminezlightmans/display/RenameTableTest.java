@@ -1,0 +1,59 @@
+package org.bitwisemadness.dragonminezlightmans.display;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * Pins the rename table (issue #2): all twenty stock coin ids across
+ * Lightman's three ladders map to this mod's pack names, and everything
+ * else - wallets, other mods' items, a null id - passes through untouched.
+ */
+class RenameTableTest {
+
+    private static final String STOCK_PREFIX = "item.lightmanscurrency.";
+
+    private static final String[] SUFFIXES = {
+        "coin_copper", "coin_iron", "coin_gold", "coin_emerald",
+        "coin_diamond", "coin_netherite",
+        "coin_chocolate_copper", "coin_chocolate_iron", "coin_chocolate_gold",
+        "coin_chocolate_emerald", "coin_chocolate_diamond",
+        "coin_chocolate_netherite",
+        "coin_ancient.copper", "coin_ancient.iron", "coin_ancient.gold",
+        "coin_ancient.emerald", "coin_ancient.diamond",
+        "coin_ancient.netherite", "coin_ancient.lapis",
+        "coin_ancient.ender_pearl"
+    };
+
+    @Test
+    void everyStockCoinIdMapsToItsPackName() {
+        assertEquals(20, SUFFIXES.length, "the table has three ladders of 6+6+8");
+        for (String suffix : SUFFIXES) {
+            assertEquals("dragonminez_lightmans.rename." + suffix,
+                    RenameTable.keyFor(STOCK_PREFIX + suffix),
+                    "missing rename for " + suffix);
+        }
+    }
+
+    @Test
+    void packNamesAreTheRuledOnes() {
+        assertEquals("dragonminez_lightmans.rename.coin_copper",
+                RenameTable.keyFor("item.lightmanscurrency.coin_copper"));
+        assertEquals("dragonminez_lightmans.rename.coin_ancient.netherite",
+                RenameTable.keyFor("item.lightmanscurrency.coin_ancient.netherite"));
+        assertEquals("dragonminez_lightmans.rename.coin_ancient.lapis",
+                RenameTable.keyFor("item.lightmanscurrency.coin_ancient.lapis"));
+        assertEquals("dragonminez_lightmans.rename.coin_ancient.ender_pearl",
+                RenameTable.keyFor("item.lightmanscurrency.coin_ancient.ender_pearl"));
+    }
+
+    @Test
+    void everythingElsePassesThrough() {
+        assertNull(RenameTable.keyFor("item.lightmanscurrency.wallet_leather"));
+        assertNull(RenameTable.keyFor("item.lightmanscurrency.coin_ancient.unknown"));
+        assertNull(RenameTable.keyFor("minecraft:stone"));
+        assertNull(RenameTable.keyFor("dragonminez_lightmans:pol_copper"));
+        assertNull(RenameTable.keyFor(null));
+    }
+}

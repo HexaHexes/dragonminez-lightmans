@@ -1,0 +1,44 @@
+package org.bitwisemadness.dragonminezlightmans.mixin;
+
+import io.github.lightman314.lightmanscurrency.common.money.ancient_money.AncientMoneyValue;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import org.bitwisemadness.dragonminezlightmans.display.MoneyDisplay;
+import org.bitwisemadness.dragonminezlightmans.display.ZeniNamingState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Antique money totals render as A-Z (issue #2): LC's ancient coins are
+ * the third Zeni ladder, but they are not a chain - their total formats
+ * through {@code AncientMoneyValue.getText}, the one place the
+ * {@code lightmanscurrency.money.ancient_coins.*} text entry is composed.
+ * With the flag on the entry is replaced by the literal A-Z + grouped
+ * core value; empty values pass through untouched, and with the flag off
+ * the whole method falls to Lightman's stock composition.
+ *
+ * <p>{@code remap = false}: {@code getText} is Lightman's own method,
+ * absent from the MC mappings; the MutableComponent descriptor keeps its
+ * name in production.</p>
+ */
+@Mixin(AncientMoneyValue.class)
+public abstract class AncientMoneyDisplayMixin {
+
+    @Inject(method = "getText(Lnet/minecraft/network/chat/MutableComponent;)"
+            + "Lnet/minecraft/network/chat/MutableComponent;",
+            at = @At("HEAD"), cancellable = true, remap = false)
+    private void dragonminezLightmans$formatAntique(MutableComponent original,
+            CallbackInfoReturnable<MutableComponent> cir) {
+        if (!ZeniNamingState.enabled()) {
+            return;
+        }
+        AncientMoneyValue self = (AncientMoneyValue) (Object) this;
+        if (self.isEmpty()) {
+            return;
+        }
+        cir.setReturnValue(Component.literal(
+                MoneyDisplay.format(MoneyDisplay.ANTIQUE, self.getCoreValue())));
+    }
+}

@@ -79,7 +79,13 @@ public final class GameTestServerFixes {
      */
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
-        FileWatcher.defaultInstance().removeWatch(
-                Paths.get("./world/serverconfig/dragonminez_lightmans-server.toml"));
+        try {
+            FileWatcher.defaultInstance().removeWatch(
+                    Paths.get("./world/serverconfig/dragonminez_lightmans-server.toml"));
+        } catch (RuntimeException notWatched) {
+            // Best-effort: night-config NPEs when the path was never watched
+            // (a dev client's integrated server loads the file without the
+            // watch this hygiene removes) - nothing to remove then.
+        }
     }
 }

@@ -5,12 +5,16 @@
   "refmap": "dragonminez_lightmans.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "AncientMoneyDisplayMixin",
     "CapsuleCorpTradeMixin",
+    "ChainDisplayMixin",
     "DemonTradeMixin",
     "NamekTradeMixin",
     "SparkingTradeMixin"
   ],
-  "client": [],
+  "client": [
+    "CoinRenameMixin"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1
