@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Pins the drop currency rules (issue #3): the dimension matrix with the
  * Frieza army override ahead of it, the per-share currency toggles, the
- * 50/50 split and its odd-coin rule, and exact decomposition - all pure,
- * without a game runtime.
+ * 50/50 split and its odd-coin rule, and exact decomposition on the pack's
+ * x100 ladder (issue #25) - all pure, without a game runtime.
  */
 class DropCurrencyTest {
 
@@ -81,14 +81,11 @@ class DropCurrencyTest {
         assertEquals(List.of(), DropCurrency.decompose(-5L, ZENI));
         assertEquals(List.of(new CoinMap.Plan("lightmanscurrency:coin_copper", 1)),
                 DropCurrency.decompose(1L, ZENI));
-
-        // 25 Dokuro: two iron coins plus five copper, worth exactly 25.
-        assertEquals(List.of(
-                new CoinMap.Plan("dragonminez_lightmans:dokuro_iron", 2),
-                new CoinMap.Plan("dragonminez_lightmans:dokuro_copper", 5)),
+        // 25 Dokuro: below the x100 iron step, so twenty-five copper.
+        assertEquals(List.of(new CoinMap.Plan("dragonminez_lightmans:dokuro_copper", 25)),
                 DropCurrency.decompose(25L, DOKURO));
 
-        // Every tier of123,456 at once, each stack well under a full one.
+        // Every tier of 10,203,040,506 at once, each stack well under a full one.
         assertEquals(List.of(
                 new CoinMap.Plan("lightmanscurrency:coin_netherite", 1),
                 new CoinMap.Plan("lightmanscurrency:coin_diamond", 2),
@@ -96,18 +93,18 @@ class DropCurrencyTest {
                 new CoinMap.Plan("lightmanscurrency:coin_gold", 4),
                 new CoinMap.Plan("lightmanscurrency:coin_iron", 5),
                 new CoinMap.Plan("lightmanscurrency:coin_copper", 6)),
-                DropCurrency.decompose(123_456L, ZENI));
+                DropCurrency.decompose(10_203_040_506L, ZENI));
 
         // 65 netherite coins never exceed one stack: 64 plus the remainder.
         assertEquals(List.of(
                 new CoinMap.Plan("lightmanscurrency:coin_netherite", 64),
                 new CoinMap.Plan("lightmanscurrency:coin_netherite", 1)),
-                DropCurrency.decompose(6_500_000L, ZENI));
+                DropCurrency.decompose(650_000_000_000L, ZENI));
         assertEquals(List.of(
                 new CoinMap.Plan("dragonminez_lightmans:pol_netherite", 64),
                 new CoinMap.Plan("dragonminez_lightmans:pol_netherite", 64),
                 new CoinMap.Plan("dragonminez_lightmans:pol_netherite", 2)),
-                DropCurrency.decompose(13_000_000L, POL));
+                DropCurrency.decompose(1_300_000_000_000L, POL));
     }
 
     private static void assertLadders(String dimensionId, boolean frieza,

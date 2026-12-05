@@ -6,15 +6,17 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the pure chain spec: both custom currencies must climb the standard
- * Zeni ladder (1/10/100/1,000/10,000/100,000), and the ids the registry,
- * lang files and gametests key off stay the ruled-on ones.
+ * Pins the pure chain spec: both custom currencies climb the pack's x100
+ * Zeni ladder (1/100/10,000/1,000,000/100,000,000/10,000,000,000 - issue
+ * #25), and the ids the registry, lang files and gametests key off stay
+ * the ruled-on ones.
  */
 class CurrencyChainSpecTest {
 
     @Test
     void ladderMirrorsTheStandardChain() {
-        long[] expected = {1L, 10L, 100L, 1_000L, 10_000L, 100_000L};
+        long[] expected = {
+            1L, 100L, 10_000L, 1_000_000L, 100_000_000L, 10_000_000_000L};
         for (int tier = 0; tier < CurrencyChainSpec.TIERS.size(); tier++) {
             assertEquals(expected[tier], CurrencyChainSpec.coreValue(tier),
                     "tier " + tier + " must match the standard ladder");
@@ -26,7 +28,7 @@ class CurrencyChainSpecTest {
         assertEquals(List.of("pol", "dokuro"), CurrencyChainSpec.CHAINS);
         assertEquals(List.of("copper", "iron", "gold", "emerald", "diamond", "netherite"),
                 CurrencyChainSpec.TIERS);
-        assertEquals(10, CurrencyChainSpec.TIER_RATIO);
+        assertEquals(100, CurrencyChainSpec.TIER_RATIO);
     }
 
     @Test

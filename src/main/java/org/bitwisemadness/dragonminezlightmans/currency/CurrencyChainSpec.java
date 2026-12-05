@@ -9,8 +9,11 @@ import java.util.List;
  * runtime; {@link CurrencyChains} consumes it when registering the chains.
  *
  * <p>Both ladders mirror Lightman's Currency's standard chain exactly: six
- * tiers, each worth ten of the tier below (1, 10, 100, 1,000, 10,000,
- * 100,000).</p>
+ * tiers, each worth a hundred of the tier below (1, 100, 10,000, 1,000,000,
+ * 100,000,000, 10,000,000,000). The pack steps every ladder x100 (issue
+ * #25) - {@link LadderStepPatcher} re-pins Lightman's own coin list to
+ * match on every server start, so live chain data never drifts from this
+ * spec.</p>
  */
 public final class CurrencyChainSpec {
 
@@ -31,8 +34,12 @@ public final class CurrencyChainSpec {
     public static final List<String> TIERS = List.of(
             "copper", "iron", "gold", "emerald", "diamond", "netherite");
 
-    /** The exchange ratio between consecutive tiers, as Lightman's uses. */
-    public static final int TIER_RATIO = 10;
+    /**
+     * The exchange ratio between consecutive tiers - x100 since issue #25;
+     * {@link LadderStepPatcher} rewrites Lightman's MasterCoinList to match
+     * on every server start so live chain data and this spec never drift.
+     */
+    public static final int TIER_RATIO = 100;
 
     private CurrencyChainSpec() {
     }
@@ -42,7 +49,7 @@ public final class CurrencyChainSpec {
      * the gametests assert against Lightman's standard chain.
      *
      * @param tier index into {@link #TIERS}; 0 (copper) is the base value
-     * @return that tier's value: ten times the tier below, starting at one
+     * @return that tier's value: {@link #TIER_RATIO} times the tier below, starting at one
      */
     public static long coreValue(int tier) {
         long value = 1L;

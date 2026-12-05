@@ -7,6 +7,7 @@
   "mixins": [
     "AncientMoneyDisplayMixin",
     "CapsuleCorpTradeMixin",
+    "ChocolateChainRatioMixin",
     "ChainDisplayMixin",
     "DemonTradeMixin",
     "LootDropMixin",
