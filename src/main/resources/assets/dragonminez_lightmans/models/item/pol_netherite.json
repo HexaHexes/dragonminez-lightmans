@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "dragonminez_lightmans:item/pol_netherite"
+    "layer0": "lightmanscurrency:item/coin_netherite"
   }
 }
