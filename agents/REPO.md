@@ -10,7 +10,7 @@ restating them.
 **Platform:** Minecraft 1.20.1 / Forge 47.4.18 / JDK 17 toolchain (Gradle runs on 21) - **Jar:** `build/libs/dragonminez_lightmans-forge-1.20.1-<version>.jar`
 
 Bridges DragonMine Z and DMZ Sparking with Lightman's Currency: emerald-side
-trades pay in coin items, money displays as named totals after the amount (24,000,000 Zeni / Choco / Antique / Dokuro / Pol / Emeralds)
+trades pay in coin items, money displays as named totals after the amount (24,000,000 Zeni / Chocolate / Antique / Dokuro / Pol / Emeralds)
 behind a default-on server toggle, and humanoid monsters drop Lightman's Currency
 coins through LC's own tiered droplist (also behind a default-on toggle).
 It also registers the pack's own **Pol** and **Dokuro** currency chains

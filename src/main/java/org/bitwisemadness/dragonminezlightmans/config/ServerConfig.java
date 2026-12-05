@@ -56,7 +56,7 @@ public final class ServerConfig {
     /** Whether money totals and coin names read as Zeni (default on). */
     public static final ForgeConfigSpec.BooleanValue ZENI_NAMING =
             SERVER.comment("Show Lightman's Currency money totals with the pack's currency "
-                            + "names after the amount (24,000,000 Zeni, 1,250 Choco, "
+                            + "names after the amount (24,000,000 Zeni, 1,250 Chocolate, "
                             + "300 Antique, 300 Dokuro, 45,000 Pol, 24,000,000 Emeralds) "
                             + "and name the coin items after the pack's currencies (Copper "
                             + "Zeni, Antique Copper Zeni, ...). Off = Lightman's Currency's "

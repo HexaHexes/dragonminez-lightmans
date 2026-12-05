@@ -26,7 +26,7 @@ public final class RenameTable {
             Map.entry("item.lightmanscurrency.coin_emerald", PREFIX + "coin_emerald"),
             Map.entry("item.lightmanscurrency.coin_diamond", PREFIX + "coin_diamond"),
             Map.entry("item.lightmanscurrency.coin_netherite", PREFIX + "coin_netherite"),
-            // chocolate ladder -> Choco Zeni
+            // chocolate ladder -> <tier> Chocolate
             Map.entry("item.lightmanscurrency.coin_chocolate_copper",
                     PREFIX + "coin_chocolate_copper"),
             Map.entry("item.lightmanscurrency.coin_chocolate_iron",

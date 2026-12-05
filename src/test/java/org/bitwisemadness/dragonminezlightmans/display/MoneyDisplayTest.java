@@ -15,7 +15,7 @@ class MoneyDisplayTest {
     @Test
     void namesFollowTheChain() {
         assertEquals("Zeni", MoneyDisplay.nameForChain("main"));
-        assertEquals("Choco", MoneyDisplay.nameForChain("chocolate_coins"));
+        assertEquals("Chocolate", MoneyDisplay.nameForChain("chocolate_coins"));
         assertEquals("Dokuro", MoneyDisplay.nameForChain("dokuro"));
         assertEquals("Pol", MoneyDisplay.nameForChain("pol"));
         assertEquals("Emeralds", MoneyDisplay.nameForChain("emeralds"));
@@ -27,7 +27,7 @@ class MoneyDisplayTest {
     @Test
     void formatsEveryName() {
         assertEquals("24,000,000 Zeni", MoneyDisplay.format(MoneyDisplay.ZENI, 24_000_000L));
-        assertEquals("1,250 Choco", MoneyDisplay.format(MoneyDisplay.CHOCOLATE, 1_250L));
+        assertEquals("1,250 Chocolate", MoneyDisplay.format(MoneyDisplay.CHOCOLATE, 1_250L));
         assertEquals("300 Antique", MoneyDisplay.format(MoneyDisplay.ANTIQUE, 300L));
         assertEquals("300 Dokuro", MoneyDisplay.format(MoneyDisplay.DOKURO, 300L));
         assertEquals("45,000 Pol", MoneyDisplay.format(MoneyDisplay.POL, 45_000L));
