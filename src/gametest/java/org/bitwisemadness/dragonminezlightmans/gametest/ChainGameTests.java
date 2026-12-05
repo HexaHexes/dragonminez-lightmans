@@ -27,8 +27,9 @@ import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChainSpec;
 /**
  * Issue #5: the Pol and Dokuro chains exist inside Lightman's Currency,
  * their twelve coins are recognized as money, both ladders carry the
- * standard Zeni values, and LC's own exchange machinery converts between
- * the tiers.
+ * pack's x100 Zeni values (issue #25 - the mirror also proves the file
+ * patcher re-pinned Lightman's own ladder), and LC's own exchange
+ * machinery converts between the tiers.
  *
  * <p>Keep the {@code expectedTests} count in {@code build.gradle} in sync
  * with the number of {@code @GameTest} methods across this source set, or
@@ -69,7 +70,8 @@ public final class ChainGameTests {
     /**
      * Every tier of both custom chains is worth what the standard chain's
      * tier is worth - the mirror asserted against the spec and against
-     * Lightman's own ladder in the same pass.
+     * Lightman's own ladder in the same pass, plus an explicit x100 check
+     * so a failed file patch reads as itself rather than a drift.
      */
     @GameTest(template = "empty")
     public static void chain_values_mirror_the_standard_ladder(GameTestHelper helper) {
@@ -77,6 +79,12 @@ public final class ChainGameTests {
         ChainData standard = api.ChainData("main");
         if (standard == null) {
             helper.fail("Lightman's standard chain is missing");
+            return;
+        }
+        long netherite = standard.getCoreValue(STANDARD_COINS[5]);
+        if (netherite != 10_000_000_000L) {
+            helper.fail("standard ladder is not stepped to x100 (netherite = "
+                    + netherite + ")");
             return;
         }
         for (String chain : CurrencyChainSpec.CHAINS) {
@@ -136,15 +144,18 @@ public final class ChainGameTests {
     }
 
     /**
-     * Ten Pol coppers exchange up into one Pol iron inside a plain
-     * container: the ladder is live LC machinery and its total value is
-     * conserved through the conversion.
+     * A hundred Pol coppers exchange up into one Pol iron inside a plain
+     * container - the x100 step in action (issue #25): the ladder is live
+     * LC machinery and its total value is conserved through the conversion.
+     * The hundred rides two stacks because one ItemStack caps at 64; the
+     * exchange counts the whole container, not one slot.
      */
     @GameTest(template = "empty")
     public static void coin_exchange_round_trips_value(GameTestHelper helper) {
         CoinAPI api = requireCoinData(helper);
-        SimpleContainer container = new SimpleContainer(1);
-        container.setItem(0, new ItemStack(ModItems.POL_COPPER.get(), 10));
+        SimpleContainer container = new SimpleContainer(2);
+        container.setItem(0, new ItemStack(ModItems.POL_COPPER.get(), 64));
+        container.setItem(1, new ItemStack(ModItems.POL_COPPER.get(), 36));
         api.CoinExchangeAllUp(container);
 
         long value = 0L;
@@ -162,12 +173,12 @@ public final class ChainGameTests {
             value += owner.getCoreValue(stack.getItem()) * stack.getCount();
             mintedIron |= stack.getItem() == ModItems.POL_IRON.get();
         }
-        if (value != 10L) {
-            helper.fail("ten coppers in, worth " + value + " out - value not conserved");
+        if (value != 100L) {
+            helper.fail("a hundred coppers in, worth " + value + " out - value not conserved");
             return;
         }
         if (!mintedIron) {
-            helper.fail("ten Pol coppers did not exchange into Pol iron");
+            helper.fail("a hundred Pol coppers did not exchange into Pol iron");
             return;
         }
         helper.succeed();

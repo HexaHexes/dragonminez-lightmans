@@ -30,9 +30,12 @@ currency name after the amount: the standard coin ladder prints as
 own. Dokuro and Pol have no official currency symbol, so rather than
 inventing one the pack spells every name out the same way, and
 Lightman's emerald ladder reads 24,000,000 Emeralds instead of its
-stock E. One copper coin is worth one Zeni, and totals group their
-thousands the way the series prints them - 24,000,000 Zeni - whatever
-locale the server and the client run. The coins themselves are renamed
+stock E. One copper coin is worth one Zeni, and every step up the ladder
+is worth a hundred of the step below - iron 100, gold 10,000, all the way
+to netherite at 10,000,000,000 - with Lightman's coin list re-pinned to
+match on every server start. Totals group their thousands the way the
+series prints them - 24,000,000 Zeni - whatever locale the server and
+the client run. The coins themselves are renamed
 to match - Copper Zeni, Copper Chocolate, Antique Copper Zeni and the
 rest of the ladder - and the whole display is on by default behind a
 single server switch that puts Lightman's Currency's own display and

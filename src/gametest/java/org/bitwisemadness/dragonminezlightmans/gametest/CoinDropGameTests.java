@@ -208,9 +208,9 @@ public final class CoinDropGameTests {
             List<ItemStack> rolled = List.of(new ItemStack(ironCoin, 5));
             List<String> expected = List.of(
                     "dragonminez_lightmans:dokuro_iron:2",
-                    "dragonminez_lightmans:dokuro_copper:5",
+                    "dragonminez_lightmans:dokuro_copper:50",
                     "dragonminez_lightmans:pol_iron:2",
-                    "dragonminez_lightmans:pol_copper:5");
+                    "dragonminez_lightmans:pol_copper:50");
             List<ItemStack> split = CoinDropRewrite.rewrite(rolled, "dragonminez:namek", true);
             if (!expected.equals(describe(split))) {
                 helper.fail("expected " + expected + " but the split produced " + describe(split));
