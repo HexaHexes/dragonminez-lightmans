@@ -12,10 +12,11 @@ you take them down.
 
 **Trades take coins instead of emeralds.** Every DragonMine Z and DMZ
 Sparking trade that costs or pays emeralds now costs and pays Lightman's
-Currency coins: one emerald converts to one coin of the emerald tier, an
-emerald block to nine, on both what you hand over and what you receive - in
-whichever currency the merchant's region uses, described below. Anything a
-trade asks for in other items is left exactly as it was.
+Currency coins at a merchant's spread - 800 Zeni per emerald when you buy,
+500 when you sell - paid out in mixed denominations (an emerald block is
+nine emeralds' worth), on both what you hand over and what you receive -
+in whichever currency the merchant's region uses, described below. Anything
+a trade asks for in other items is left exactly as it was.
 
 **Which currency follows where.** The ladder is decided by where the merchant
 stands: Namek, New Namek and the Demon Realm pay in Dokuro; Vegeta, New

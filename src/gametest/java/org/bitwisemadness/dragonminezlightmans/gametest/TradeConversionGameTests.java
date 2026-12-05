@@ -26,12 +26,14 @@ import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
 import org.bitwisemadness.dragonminezlightmans.economy.CoinMap;
 
 /**
- * Issue #1: DMZ and DMZ Sparking trades pay in coins. Two of these drive the
- * real builders through the shipped mixins (the Capsule Corp map trade and a
- * spawned Namek trader, whose offers must come back with no raw emerald
- * anywhere), and two pin the conversion itself - the dimension matrix, the
- * currency toggles, the block rule, NBT preservation and the pass-through
- * identity - deterministically, without leaning on a merchant's roll.
+ * Issue #1 and #20: DMZ and DMZ Sparking trades pay in coins at the
+ * merchant's spread. Two of these drive the real builders through the
+ * shipped mixins (the Capsule Corp map trade and a spawned Namek trader,
+ * whose offers must come back with no raw emerald anywhere), and two pin
+ * the conversion itself - the dimension matrix, the currency toggles, the
+ * block rule split across both cost slots, NBT preservation and the
+ * pass-through identity - deterministically, without leaning on a
+ * merchant's roll.
  *
  * <p>The Demon World and Sparking construction paths need full merchant
  * lifecycles (bug-trader rolls, a {@code SaiyanResident} with life data) and
@@ -45,7 +47,7 @@ public final class TradeConversionGameTests {
     private TradeConversionGameTests() {
     }
 
-    /** Capsule Corp (Overworld) pays Zeni: 3 emeralds become 3 coin_emerald. */
+    /** Capsule Corp (Overworld) pays Zeni: 3 emeralds at 800 = 24 iron. */
     @GameTest(template = "empty")
     public static void capsule_corp_offer_pays_zeni(GameTestHelper helper) {
         CapsuleCorpMapTrade trade = new CapsuleCorpMapTrade(
@@ -63,7 +65,11 @@ public final class TradeConversionGameTests {
             helper.fail("Capsule Corp trade built no offer");
             return;
         }
-        expectCoin(helper, offer.getBaseCostA(), "lightmanscurrency:coin_emerald", 3);
+        expectCoin(helper, offer.getBaseCostA(), "lightmanscurrency:coin_iron", 24);
+        if (!offer.getCostB().isEmpty()) {
+            helper.fail("the free companion slot was filled: " + offer.getCostB());
+            return;
+        }
         if (offer.getResult().getItem() == Items.EMERALD
                 || offer.getResult().getItem() == Items.EMERALD_BLOCK) {
             helper.fail("map result was converted: " + offer.getResult());
@@ -83,7 +89,7 @@ public final class TradeConversionGameTests {
         }
         Entity spawned = spawn(helper, registered, new BlockPos(3, 1, 3));
         if (!(spawned instanceof AbstractVillager villager)) {
-            helper.fail("namek_trader is not a villager: " + spawned.getClass());
+            helper.fail("namek trader is not a villager: " + spawned.getClass());
             return;
         }
         MerchantOffers offers = villager.getOffers();
@@ -114,7 +120,7 @@ public final class TradeConversionGameTests {
             source.setSpecialPriceDiff(7);
 
             MerchantOffer dokuro = CoinMap.convert(source, dimension("dragonminez", "namek"));
-            expectCoin(helper, dokuro.getBaseCostA(), "dragonminez_lightmans:dokuro_emerald", 3);
+            expectCoin(helper, dokuro.getBaseCostA(), "dragonminez_lightmans:dokuro_iron", 24);
             if (dokuro.getBaseCostA().getTag() == null
                     || !"kept".equals(dokuro.getBaseCostA().getTag().getString("conversion_test"))) {
                 helper.fail("NBT was dropped in conversion");
@@ -129,24 +135,36 @@ public final class TradeConversionGameTests {
             }
 
             expectCoin(helper, CoinMap.convert(source, dimension("dmzsparking", "vegeta"))
-                    .getBaseCostA(), "dragonminez_lightmans:pol_emerald", 3);
+                    .getBaseCostA(), "dragonminez_lightmans:pol_iron", 24);
             expectCoin(helper, CoinMap.convert(source, Level.OVERWORLD)
-                    .getBaseCostA(), "lightmanscurrency:coin_emerald", 3);
+                    .getBaseCostA(), "lightmanscurrency:coin_iron", 24);
             expectCoin(helper, CoinMap.convert(source, dimension("dmzsparking", "imecka"))
-                    .getBaseCostA(), "lightmanscurrency:coin_emerald", 3);
+                    .getBaseCostA(), "lightmanscurrency:coin_iron", 24);
 
+            // Two emerald blocks = 14,400 units: no single stack holds it,
+            // so the split spends both free cost slots - gold then iron.
             MerchantOffer blockSource = new MerchantOffer(
                     new ItemStack(Items.EMERALD_BLOCK, 2), ItemStack.EMPTY,
                     new ItemStack(Items.DIAMOND), 1, 5, 3, 0.05F, 0);
-            expectCoin(helper, CoinMap.convert(blockSource, dimension("dragonminez", "namek"))
-                    .getBaseCostA(), "dragonminez_lightmans:dokuro_emerald", 18);
+            MerchantOffer blockDokuro = CoinMap.convert(blockSource,
+                    dimension("dragonminez", "namek"));
+            expectCoin(helper, blockDokuro.getBaseCostA(),
+                    "dragonminez_lightmans:dokuro_gold", 1);
+            expectCoin(helper, blockDokuro.getCostB(),
+                    "dragonminez_lightmans:dokuro_iron", 44);
 
             ServerConfig.DOKURO_ENABLED.set(false);
+            MerchantOffer zenified = CoinMap.convert(blockSource,
+                    dimension("dragonminez", "namek"));
+            expectCoin(helper, zenified.getBaseCostA(),
+                    "lightmanscurrency:coin_gold", 1);
+            expectCoin(helper, zenified.getCostB(),
+                    "lightmanscurrency:coin_iron", 44);
             expectCoin(helper, CoinMap.convert(source, dimension("dragonminez", "namek"))
-                    .getBaseCostA(), "lightmanscurrency:coin_emerald", 3);
+                    .getBaseCostA(), "lightmanscurrency:coin_iron", 24);
             ServerConfig.POL_ENABLED.set(false);
             expectCoin(helper, CoinMap.convert(source, dimension("dmzsparking", "vegeta"))
-                    .getBaseCostA(), "lightmanscurrency:coin_emerald", 3);
+                    .getBaseCostA(), "lightmanscurrency:coin_iron", 24);
             helper.succeed();
         } finally {
             ServerConfig.DOKURO_ENABLED.set(true);
