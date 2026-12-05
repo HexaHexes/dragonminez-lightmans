@@ -23,18 +23,21 @@ Vegeta, Frost Origin, Space and the Ship Interiors pay in Pol; the
 Overworld, the Nether, the End, Future Earth and every other dimension pay
 in Zeni. The same rule decides which coins a kill drops in each region.
 
-**Your money reads as Zeni.** Balances show up as Zeni totals: the standard
-coin ladder counts as Zeni (Ƶ), chocolate coins as Choco Zeni (CƵ), and
-antique coins as Antique Zeni (AƵ) - Lightman's antique coins are a third
-Zeni ladder of their own. Dokuro (DƵ) and Pol (PƵ) have no official unicode
-symbol, so this pack uses a D or a P in front of the Zeni mark. One copper
-coin is worth one Zeni, and totals group their thousands the way the series
-prints them - Ƶ 24,000,000 - whatever locale the server and the client run.
-The coins themselves are renamed to match - Copper Zeni, Choco Copper Zeni,
-Antique Copper Zeni and the rest of the ladder - and the whole display is on
-by default behind a single server switch that puts Lightman's Currency's own
-display and stock coin names back, untouched. Dokuro and Pol coins keep
-their own names either way; only Lightman's coins are ever renamed.
+**Your money reads as Zeni.** Balances show up as Zeni totals with the
+currency name after the amount: the standard coin ladder prints as
+24,000,000 Zeni, chocolate coins as 1,250 Choco, and antique coins as
+300 Antique - Lightman's antique coins are a third Zeni ladder of their
+own. Dokuro and Pol have no official currency symbol, so rather than
+inventing one the pack spells every name out the same way, and
+Lightman's emerald ladder reads 24,000,000 Emeralds instead of its
+stock E. One copper coin is worth one Zeni, and totals group their
+thousands the way the series prints them - 24,000,000 Zeni - whatever
+locale the server and the client run. The coins themselves are renamed
+to match - Copper Zeni, Choco Copper Zeni, Antique Copper Zeni and the
+rest of the ladder - and the whole display is on by default behind a
+single server switch that puts Lightman's Currency's own display and
+stock coin names back, untouched. Dokuro and Pol coins keep their own
+names either way; only Lightman's coins are ever renamed.
 
 **Only humanoid monsters drop coins.** By default the coin drops are
 restricted to a humanoid roster: vanilla's zombies, skeletons, spiders and
@@ -88,8 +91,9 @@ restarting.
 - `polEnabled` (default **on**) - Vegeta, New Vegeta, Frost Origin, Space
   and the Ship Interiors pay in Pol, falling back to Zeni the same way when
   it is off.
-- `zeniNaming` (default **on**) - money is displayed as Zeni totals (Ƶ / CƵ
-  / AƵ / DƵ / PƵ) and Lightman's coins carry their pack names (Copper Zeni
+- `zeniNaming` (default **on**) - money is displayed as named totals with
+  the currency after the amount (24,000,000 Zeni, 1,250 Choco, 300
+  Emeralds) and Lightman's coins carry their pack names (Copper Zeni
   and friends). Turn it off and Lightman's Currency's own display and stock
   coin names come back unchanged; Dokuro and Pol coins always keep their own
   names.

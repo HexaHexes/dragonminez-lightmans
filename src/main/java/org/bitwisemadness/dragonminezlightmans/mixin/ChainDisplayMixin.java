@@ -22,9 +22,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * so the API cannot swap a stock chain's display in place, while this hook
  * replaces only the return value - with the flag off it returns nothing
  * and Lightman's stock formatting runs untouched, byte for byte. The
- * prefix lookup returns null for chains this issue does not format
- * (unknown, event-only, {@code emeralds}), which is the deliberate
- * no-op.</p>
+ * name lookup returns null for chains this mod does not format (unknown
+ * or event-only chains), which is the deliberate no-op.</p>
  *
  * <p>{@code remap = false}: {@code formatValue} is Lightman's own method,
  * absent from the MC mappings; every class in the descriptor keeps its
@@ -43,11 +42,11 @@ public abstract class ChainDisplayMixin {
             return;
         }
         ChainData self = (ChainData) (Object) this;
-        String prefix = MoneyDisplay.prefixForChain(self.chain);
-        if (prefix == null) {
+        String name = MoneyDisplay.nameForChain(self.chain);
+        if (name == null) {
             return;
         }
         cir.setReturnValue(Component.literal(
-                MoneyDisplay.format(prefix, value.getCoreValue())));
+                MoneyDisplay.format(name, value.getCoreValue())));
     }
 }
