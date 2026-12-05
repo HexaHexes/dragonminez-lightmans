@@ -1,5 +1,7 @@
 package org.bitwisemadness.dragonminezlightmans.economy;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -9,101 +11,179 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
+import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChainSpec;
 
 /**
- * The emerald-to-coin conversion (issue #1): emeralds in a DMZ or DMZ
- * Sparking trade become the matching-tier coin of the merchant's ladder,
- * 1:1, and emerald blocks become nine coins - both sides of the offer,
- * counts and NBT preserved, every other item untouched.
+ * The emerald-to-coin conversion (issues #1 and #20): emeralds in a DMZ,
+ * Sparking or vanilla trade become ladder coins at the merchant's spread -
+ * 800 chain units per emerald on what you buy, 500 on what you sell - and
+ * the value decomposes into denominations across the offer's free slots,
+ * so a 16-emerald trade hands over a gold and twenty-eight iron rather
+ * than one flat stack. Both sides of the offer are rebuilt, counts and
+ * NBT preserved, every other item untouched.
  *
- * <p>The decision layer is {@link #planFor(String, int, String)}: a pure
- * (item id, count, ladder) -&gt; (coin id, count) lookup the unit suite pins
- * without Minecraft. This class adds the registry and the offer wrappers the
- * mixins call: {@link #convert(MerchantOffer, ResourceKey)} rebuilds an
- * offer from its raw stacks (never the demand-priced view), and
- * {@link #convertAll(MerchantOffers, ResourceKey)} walks a built list.
- * Conversion is idempotent - a coin stack plans to nothing - and the
- * currency toggles are applied once, by {@link CurrencyMatrix#chainFor}.</p>
+ * <p>The decision layer is pure: {@link #worthFor(String, int, long)}
+ * prices an emerald stack at a rate, and {@link #plansForWorth(long,
+ * String, int)} turns a worth into at most {@code maxStacks} coin stacks -
+ * an exact single tier first, then an exact two-tier split when a second
+ * slot is free, and only then the nearest expressible value below (the
+ * documented rounding for a big emerald stack sharing its offer with
+ * barter, where the slots physically cannot hold the exact figure). The
+ * offer wrappers the mixins call keep Lightman's own rebuild contract:
+ * {@link #convert(MerchantOffer, ResourceKey)} works from the raw
+ * {@code getBaseCostA} - never the demand-priced view - with uses, max
+ * uses, xp, price multiplier, demand and special-price diff preserved;
+ * an offer with no emeralds anywhere is returned unchanged (same
+ * instance), and conversion is idempotent - a coin stack is worth
+ * nothing.</p>
  */
 public final class CoinMap {
 
-    /** The only item this conversion touches, as a registry id. */
+    /** The only item this conversion prices, as a registry id. */
     public static final String EMERALD_ID = "minecraft:emerald";
 
     /** The block form DMZ Sparking prices large costs with. */
     public static final String EMERALD_BLOCK_ID = "minecraft:emerald_block";
 
-    /** Value parity: one emerald block is nine emeralds is nine coins. */
+    /** Value parity: one emerald block is nine emeralds' worth. */
     public static final int EMERALDS_PER_BLOCK = 9;
 
+    /** The buyer's side of the merchant spread: units per emerald paid. */
+    public static final long COST_RATE = 800L;
+
+    /** The seller's side of the spread: units per emerald received. */
+    public static final long RESULT_RATE = 500L;
+
+    private CoinMap() {
+    }
+
     /**
-     * The pure conversion decision: which coin stack an (item id, count)
-     * becomes on a ladder, or {@code null} to leave the stack alone.
+     * What an emerald stack is worth in chain units at a rate - the pure
+     * pricing decision the offer rebuild and the unit suite share.
      *
-     * @param itemId  the source item's registry id
-     * @param count   the source stack's count
-     * @param chainId the resolved ladder (toggles already applied)
-     * @return the target coin id and count, or null for a pass-through
+     * @param itemId the source item's registry id
+     * @param count  the source stack's count
+     * @param rate   chain units per emerald ({@link #COST_RATE} or
+     *               {@link #RESULT_RATE})
+     * @return the worth in chain units, or null when the stack is not emeralds
      */
-    public static Plan planFor(String itemId, int count, String chainId) {
+    public static Long worthFor(String itemId, int count, long rate) {
         if (count <= 0) {
             return null;
         }
         if (EMERALD_ID.equals(itemId)) {
-            return new Plan(CurrencyMatrix.coinItemId(chainId, "emerald"), count);
+            return count * rate;
         }
         if (EMERALD_BLOCK_ID.equals(itemId)) {
-            return new Plan(CurrencyMatrix.coinItemId(chainId, "emerald"),
-                    count * EMERALDS_PER_BLOCK);
+            return (long) count * EMERALDS_PER_BLOCK * rate;
         }
         return null;
     }
 
     /**
-     * Converts one stack on the given ladder: emeralds become the ladder's
-     * emerald-tier coin at 1:1, emerald blocks become nine coins, NBT is
-     * carried across, and every other stack is returned untouched (the same
-     * instance, so callers can compare by identity).
+     * Denominates a worth into at most {@code maxStacks} coin stacks of
+     * one ladder, preserving the worth exactly where the slots allow:
+     * the highest tier that divides it within a stack first, else an exact
+     * two-tier split across both slots (highest leading tier), else the
+     * nearest expressible value below - never above, so a price can only
+     * ever round down.
      *
-     * @param stack     the stack to convert
-     * @param dimension the merchant's dimension
-     * @return the coin stack, or the original stack when it is not emeralds
+     * @param worth     the value to denominate, in chain base units
+     * @param chainId   the ladder to denominate on
+     * @param maxStacks how many offer slots are free for coins (1 or 2)
+     * @return the coin plans, highest tier first; empty for a non-positive worth
      */
-    public static ItemStack convert(ItemStack stack, ResourceKey<Level> dimension) {
-        if (stack.isEmpty()) {
-            return stack;
+    public static List<Plan> plansForWorth(long worth, String chainId, int maxStacks) {
+        if (worth <= 0L) {
+            return List.of();
         }
-        String chainId = CurrencyMatrix.chainFor(dimension.location().toString(),
-                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled());
-        return convert(stack, chainId);
+        Plan single = exactSingle(worth, chainId);
+        if (single != null) {
+            return List.of(single);
+        }
+        if (maxStacks >= 2) {
+            List<Plan> pair = exactPair(worth, chainId);
+            if (pair != null) {
+                return pair;
+            }
+        }
+        Plan below = nearestBelow(worth, chainId);
+        return below == null ? List.of() : List.of(below);
     }
 
-    /** Stack-level conversion once the ladder is resolved (registry lookup + NBT copy). */
-    private static ItemStack convert(ItemStack stack, String chainId) {
-        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        Plan plan = planFor(itemId, stack.getCount(), chainId);
-        if (plan == null) {
-            return stack;
+    /** The highest tier dividing the worth with a count inside one stack. */
+    private static Plan exactSingle(long worth, String chainId) {
+        for (int tier = CurrencyChainSpec.TIERS.size() - 1; tier >= 0; tier--) {
+            long unit = CurrencyChainSpec.coreValue(tier);
+            if (worth % unit == 0 && worth / unit <= 64L) {
+                return plan(chainId, tier, worth / unit);
+            }
         }
-        Item target = BuiltInRegistries.ITEM
-                .getOptional(ResourceLocation.parse(plan.itemId()))
-                .orElse(null);
-        if (target == null || target == stack.getItem()) {
-            return stack;
+        return null;
+    }
+
+    /** An exact split over two stacks, highest leading tier first. */
+    private static List<Plan> exactPair(long worth, String chainId) {
+        int tiers = CurrencyChainSpec.TIERS.size();
+        for (int high = tiers - 1; high >= 0; high--) {
+            long highUnit = CurrencyChainSpec.coreValue(high);
+            if (highUnit > worth) {
+                continue;
+            }
+            for (long highCount = Math.min(64L, worth / highUnit); highCount >= 1; highCount--) {
+                long rest = worth - highCount * highUnit;
+                if (rest == 0) {
+                    continue;
+                }
+                for (int low = tiers - 1; low >= 0; low--) {
+                    long lowUnit = CurrencyChainSpec.coreValue(low);
+                    if (rest % lowUnit != 0) {
+                        continue;
+                    }
+                    long lowCount = rest / lowUnit;
+                    if (lowCount >= 1 && lowCount <= 64L) {
+                        List<Plan> plans = new ArrayList<>(2);
+                        plans.add(plan(chainId, high, highCount));
+                        plans.add(plan(chainId, low, lowCount));
+                        return plans;
+                    }
+                }
+            }
         }
-        ItemStack converted = new ItemStack(target, plan.count());
-        if (stack.hasTag()) {
-            converted.setTag(stack.getTag().copy());
+        return null;
+    }
+
+    /** The largest expressible value that does not exceed the worth. */
+    private static Plan nearestBelow(long worth, String chainId) {
+        long bestValue = 0L;
+        int bestTier = -1;
+        long bestCount = 0L;
+        for (int tier = 0; tier < CurrencyChainSpec.TIERS.size(); tier++) {
+            long unit = CurrencyChainSpec.coreValue(tier);
+            long count = Math.min(worth / unit, 64L);
+            if (count >= 1 && count * unit > bestValue) {
+                bestValue = count * unit;
+                bestTier = tier;
+                bestCount = count;
+            }
         }
-        return converted;
+        return bestTier < 0 ? null : plan(chainId, bestTier, bestCount);
+    }
+
+    private static Plan plan(String chainId, int tier, long count) {
+        return new Plan(
+                CurrencyMatrix.coinItemId(chainId, CurrencyChainSpec.TIERS.get(tier)),
+                (int) count);
     }
 
     /**
-     * Converts one built offer on the merchant's dimension. The offer is
-     * rebuilt from its <em>raw</em> stacks ({@code getBaseCostA} - never the
-     * demand-priced {@code getCostA} view) with uses, max uses, xp, price
-     * multiplier, demand and the special-price diff preserved; an offer with
-     * no emeralds anywhere is returned unchanged (same instance).
+     * Converts one built offer on the merchant's dimension at the spread.
+     * Emerald costs price at {@link #COST_RATE} and may split across both
+     * cost slots when the companion slot is free; emerald results price at
+     * {@link #RESULT_RATE} into their single slot. The offer is rebuilt
+     * from its <em>raw</em> stacks with uses, max uses, xp, price
+     * multiplier, demand and the special-price diff preserved; an offer
+     * with no emeralds anywhere is returned unchanged (same instance).
      *
      * @param offer     the built offer
      * @param dimension the merchant's dimension
@@ -115,14 +195,56 @@ public final class CoinMap {
         }
         String chainId = CurrencyMatrix.chainFor(dimension.location().toString(),
                 ServerConfig.dokuroEnabled(), ServerConfig.polEnabled());
-        ItemStack costA = convert(offer.getBaseCostA(), chainId);
-        ItemStack costB = convert(offer.getCostB(), chainId);
-        ItemStack result = convert(offer.getResult(), chainId);
-        if (costA == offer.getBaseCostA() && costB == offer.getCostB()
-                && result == offer.getResult()) {
+        ItemStack baseCostA = offer.getBaseCostA();
+        ItemStack costB = offer.getCostB();
+        ItemStack result = offer.getResult();
+
+        Long worthA = worthFor(idOf(baseCostA), baseCostA.getCount(), COST_RATE);
+        Long worthB = worthFor(idOf(costB), costB.getCount(), COST_RATE);
+        Long worthResult = worthFor(idOf(result), result.getCount(), RESULT_RATE);
+
+        ItemStack newCostA = baseCostA;
+        ItemStack newCostB = costB;
+        ItemStack newResult = result;
+
+        if (worthA != null && worthB != null) {
+            // Both sides emeralds: one value, two slots to spend it in.
+            List<Plan> plans = plansForWorth(worthA + worthB, chainId, 2);
+            if (!plans.isEmpty()) {
+                newCostA = build(plans.get(0), baseCostA);
+            }
+            newCostB = plans.size() > 1 ? build(plans.get(1), costB) : ItemStack.EMPTY;
+        } else if (worthA != null) {
+            int freeSlots = costB.isEmpty() ? 2 : 1;
+            List<Plan> plans = plansForWorth(worthA, chainId, freeSlots);
+            if (!plans.isEmpty()) {
+                newCostA = build(plans.get(0), baseCostA);
+                if (plans.size() > 1) {
+                    newCostB = build(plans.get(1), costB);
+                }
+            }
+        } else if (worthB != null) {
+            int freeSlots = baseCostA.isEmpty() ? 2 : 1;
+            List<Plan> plans = plansForWorth(worthB, chainId, freeSlots);
+            if (!plans.isEmpty()) {
+                newCostB = build(plans.get(0), costB);
+                if (plans.size() > 1) {
+                    newCostA = build(plans.get(1), baseCostA);
+                }
+            }
+        }
+
+        if (worthResult != null) {
+            List<Plan> plans = plansForWorth(worthResult, chainId, 1);
+            if (!plans.isEmpty()) {
+                newResult = build(plans.get(0), result);
+            }
+        }
+
+        if (newCostA == baseCostA && newCostB == costB && newResult == result) {
             return offer;
         }
-        MerchantOffer converted = new MerchantOffer(costA, costB, result,
+        MerchantOffer converted = new MerchantOffer(newCostA, newCostB, newResult,
                 offer.getUses(), offer.getMaxUses(), offer.getXp(),
                 offer.getPriceMultiplier(), offer.getDemand());
         converted.setSpecialPriceDiff(offer.getSpecialPriceDiff());
@@ -134,8 +256,8 @@ public final class CoinMap {
      * emeralds keep their identity, so a list of untouched offers is
      * untouched after the walk.
      *
-     * @param offers     the built list (the live {@link MerchantOffers})
-     * @param dimension  the merchant's dimension
+     * @param offers    the built list (the live {@link MerchantOffers})
+     * @param dimension the merchant's dimension
      * @return the same list, converted
      */
     public static MerchantOffers convertAll(MerchantOffers offers, ResourceKey<Level> dimension) {
@@ -152,17 +274,33 @@ public final class CoinMap {
         return offers;
     }
 
+    /** The real stack for one plan; NBT carries from the emerald it replaced. */
+    private static ItemStack build(Plan plan, ItemStack source) {
+        Item item = BuiltInRegistries.ITEM
+                .getOptional(ResourceLocation.parse(plan.itemId()))
+                .orElse(null);
+        if (item == null) {
+            return source;
+        }
+        ItemStack built = new ItemStack(item, plan.count());
+        if (source.hasTag()) {
+            built.setTag(source.getTag().copy());
+        }
+        return built;
+    }
+
+    private static String idOf(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
     /**
      * A pure conversion decision - target coin id plus count. Deliberately
-     * Minecraft-free so the unit suite can pin emerald-only behaviour,
-     * 1:1 counts and the block rule without a registry.
+     * Minecraft-free so the unit suite can pin the spread, the block rule
+     * and the slot-aware denomination search without a registry.
      *
      * @param itemId the target coin's registry id
      * @param count  the target stack's count
      */
     public record Plan(String itemId, int count) {
-    }
-
-    private CoinMap() {
     }
 }
