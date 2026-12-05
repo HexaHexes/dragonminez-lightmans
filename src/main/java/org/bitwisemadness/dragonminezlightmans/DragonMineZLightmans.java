@@ -8,6 +8,7 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
 import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChains;
+import org.bitwisemadness.dragonminezlightmans.loot.DropRoster;
 import org.bitwisemadness.dragonminezlightmans.network.ZeniNamingChannel;
 import org.slf4j.Logger;
 
@@ -43,6 +44,10 @@ public final class DragonMineZLightmans {
         // in the shared dragonminez_lightmans-server.toml.
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC,
                 "dragonminez_lightmans-server.toml");
+        // Issue #3: seed Lightman's droplist defaults with the pack's
+        // roster while its config is still ungenerated - LC reads the
+        // file at server start, never before the constructor runs.
+        DropRoster.registerSeeding();
         // Issue #2's login flag rides a channel created here, on both
         // physical sides, before any handshake can advertise it.
         ZeniNamingChannel.register();

@@ -53,6 +53,22 @@ public final class CurrencyChainSpec {
     }
 
     /**
+     * The index of the highest tier worth no more than a value - the tier a
+     * coin decomposition starts from.
+     *
+     * @param value a coin worth in chain base units
+     * @return the largest index into {@link #TIERS} whose core value fits
+     *         under {@code value}; 0 (copper) when nothing larger fits
+     */
+    public static int tierForValue(long value) {
+        int tier = 0;
+        while (tier < TIERS.size() - 1 && coreValue(tier + 1) <= value) {
+            tier++;
+        }
+        return tier;
+    }
+
+    /**
      * The translation key of a chain's display name ("Pol", "Dokuro").
      *
      * @param chain one of {@link #CHAINS}

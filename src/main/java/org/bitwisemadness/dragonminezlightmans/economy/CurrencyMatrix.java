@@ -61,6 +61,19 @@ public final class CurrencyMatrix {
     }
 
     /**
+     * Whether a dimension is one of Dokuro's three worlds. The Frieza mix
+     * needs the list itself even while Dokuro is toggled off - the Dokuro
+     * share of the mix then falls back to Zeni - so the mix and the ladder
+     * lookup share this one table.
+     *
+     * @param dimensionId a dimension id
+     * @return true for Namek, New Namek and the Demon Realm
+     */
+    static boolean isDokuroDimension(String dimensionId) {
+        return DOKURO_DIMENSIONS.contains(dimensionId);
+    }
+
+    /**
      * The coin item id of a ladder's tier: same-material mapping, so an
      * emerald becomes the emerald-tier coin of the ladder ({@code 1:1}) and
      * an emerald block becomes nine of them.
