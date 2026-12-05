@@ -1,11 +1,11 @@
 package org.bitwisemadness.dragonminezlightmans.display;
 
 /**
- * The Zeni money format (issue #2): a chain's currency symbol, thousands
- * grouping and the composed {@code prefix + space + grouped number} string
+ * The money format (issues #2 and #13): a chain's currency name, thousands
+ * grouping and the composed {@code grouped number + space + name} string
  * every LC money total renders as while {@code zeniNaming} is on. Free of
  * Minecraft classes so the unit suite pins the whole rendering matrix -
- * the five prefixes, grouping boundaries, zero and billion-scale values -
+ * the six names, grouping boundaries, zero and billion-scale values -
  * without a game runtime.
  *
  * <p>Grouping is done by hand rather than through a {@link java.util.Locale}
@@ -14,34 +14,38 @@ package org.bitwisemadness.dragonminezlightmans.display;
  */
 public final class MoneyDisplay {
 
-    /** Standard chain (Zeni) symbol. */
-    public static final String ZENI = "Ƶ";
+    /** Standard chain (Zeni) name. */
+    public static final String ZENI = "Zeni";
 
-    /** Chocolate chain symbol. */
-    public static final String CHOCOLATE = "CƵ";
+    /** Chocolate chain name. */
+    public static final String CHOCOLATE = "Choco";
 
-    /** Antique money symbol - LC's ancient coins are the third Zeni ladder. */
-    public static final String ANTIQUE = "AƵ";
+    /** Antique money name - LC's ancient coins are the third Zeni ladder. */
+    public static final String ANTIQUE = "Antique";
 
-    /** Dokuro symbol - Dokuro has no official unicode symbol (README, issue #4). */
-    public static final String DOKURO = "DƵ";
+    /** Dokuro name - Dokuro has no official symbol, so totals spell it out. */
+    public static final String DOKURO = "Dokuro";
 
-    /** Pol symbol - Pol has no official unicode symbol (README, issue #4). */
-    public static final String POL = "PƵ";
+    /** Pol name - Pol has no official symbol, so totals spell it out. */
+    public static final String POL = "Pol";
+
+    /** Emeralds name - Lightman's emerald ladder, stock-displayed as "E". */
+    public static final String EMERALDS = "Emeralds";
 
     private MoneyDisplay() {
     }
 
     /**
-     * The symbol of a Lightman's Currency chain, or {@code null} for a chain
-     * this issue does not format (an unknown or event-only chain keeps
-     * Lightman's stock display - a null prefix is the deliberate no-op).
+     * The currency name of a Lightman's Currency chain, or {@code null} for
+     * a chain this mod does not format (an unknown or event-only chain
+     * keeps Lightman's stock display - a null return is the deliberate
+     * no-op).
      *
      * @param chainId the chain id ({@code main}, {@code chocolate_coins},
-     *                {@code pol}, {@code dokuro}, ...)
-     * @return the chain's symbol, or null to leave the display stock
+     *                {@code dokuro}, {@code pol}, {@code emeralds}, ...)
+     * @return the chain's currency name, or null to leave the display stock
      */
-    public static String prefixForChain(String chainId) {
+    public static String nameForChain(String chainId) {
         if (chainId == null) {
             return null;
         }
@@ -50,6 +54,7 @@ public final class MoneyDisplay {
             case "chocolate_coins" -> CHOCOLATE;
             case "dokuro" -> DOKURO;
             case "pol" -> POL;
+            case "emeralds" -> EMERALDS;
             default -> null;
         };
     }
@@ -77,13 +82,13 @@ public final class MoneyDisplay {
     }
 
     /**
-     * The rendered total: symbol, one space, grouped integer.
+     * The rendered total: grouped integer, one space, currency name.
      *
-     * @param prefix the chain symbol (never null here)
-     * @param value  the amount in chain base units
-     * @return {@code "Ƶ 24,000,000"}-style output
+     * @param name  the chain's currency name (never null here)
+     * @param value the amount in chain base units
+     * @return {@code "24,000,000 Zeni"}-style output
      */
-    public static String format(String prefix, long value) {
-        return prefix + " " + group(value);
+    public static String format(String name, long value) {
+        return group(value) + " " + name;
     }
 }

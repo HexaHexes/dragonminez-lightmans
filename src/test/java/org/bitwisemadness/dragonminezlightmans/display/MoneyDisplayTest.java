@@ -6,31 +6,32 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the Zeni format (issue #2): the five prefixes, the chain-id lookup
- * with its deliberate no-op for unformatted chains, and locale-free
- * grouping from zero to the netherite-coin scale.
+ * Pins the money format (issues #2 and #13): the six currency names, the
+ * chain-id lookup with its deliberate no-op for unformatted chains, and
+ * locale-free grouping from zero to the netherite-coin scale.
  */
 class MoneyDisplayTest {
 
     @Test
-    void prefixesFollowTheChain() {
-        assertEquals("Ƶ", MoneyDisplay.prefixForChain("main"));
-        assertEquals("CƵ", MoneyDisplay.prefixForChain("chocolate_coins"));
-        assertEquals("DƵ", MoneyDisplay.prefixForChain("dokuro"));
-        assertEquals("PƵ", MoneyDisplay.prefixForChain("pol"));
+    void namesFollowTheChain() {
+        assertEquals("Zeni", MoneyDisplay.nameForChain("main"));
+        assertEquals("Choco", MoneyDisplay.nameForChain("chocolate_coins"));
+        assertEquals("Dokuro", MoneyDisplay.nameForChain("dokuro"));
+        assertEquals("Pol", MoneyDisplay.nameForChain("pol"));
+        assertEquals("Emeralds", MoneyDisplay.nameForChain("emeralds"));
         // unformatted chains keep Lightman's stock display
-        assertNull(MoneyDisplay.prefixForChain("emeralds"));
-        assertNull(MoneyDisplay.prefixForChain("something_else"));
-        assertNull(MoneyDisplay.prefixForChain(null));
+        assertNull(MoneyDisplay.nameForChain("something_else"));
+        assertNull(MoneyDisplay.nameForChain(null));
     }
 
     @Test
-    void formatsEveryPrefix() {
-        assertEquals("Ƶ 24,000,000", MoneyDisplay.format(MoneyDisplay.ZENI, 24_000_000L));
-        assertEquals("CƵ 1,250", MoneyDisplay.format(MoneyDisplay.CHOCOLATE, 1_250L));
-        assertEquals("AƵ 300", MoneyDisplay.format(MoneyDisplay.ANTIQUE, 300L));
-        assertEquals("DƵ 300", MoneyDisplay.format(MoneyDisplay.DOKURO, 300L));
-        assertEquals("PƵ 45,000", MoneyDisplay.format(MoneyDisplay.POL, 45_000L));
+    void formatsEveryName() {
+        assertEquals("24,000,000 Zeni", MoneyDisplay.format(MoneyDisplay.ZENI, 24_000_000L));
+        assertEquals("1,250 Choco", MoneyDisplay.format(MoneyDisplay.CHOCOLATE, 1_250L));
+        assertEquals("300 Antique", MoneyDisplay.format(MoneyDisplay.ANTIQUE, 300L));
+        assertEquals("300 Dokuro", MoneyDisplay.format(MoneyDisplay.DOKURO, 300L));
+        assertEquals("45,000 Pol", MoneyDisplay.format(MoneyDisplay.POL, 45_000L));
+        assertEquals("1,000 Emeralds", MoneyDisplay.format(MoneyDisplay.EMERALDS, 1_000L));
     }
 
     @Test

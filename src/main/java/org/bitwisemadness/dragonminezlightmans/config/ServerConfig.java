@@ -56,10 +56,11 @@ public final class ServerConfig {
     /** Whether money totals and coin names read as Zeni (default on). */
     public static final ForgeConfigSpec.BooleanValue ZENI_NAMING =
             SERVER.comment("Show Lightman's Currency money totals with the pack's currency "
-                            + "symbols and grouping (Z 24,000,000, C-Z, A-Z, D-Z, P-Z) and "
-                            + "name the coin items after the pack's currencies (Copper Zeni, "
-                            + "Antique Copper Zeni, ...). Off = Lightman's Currency's stock "
-                            + "display and stock coin names, byte for byte.")
+                            + "names after the amount (24,000,000 Zeni, 1,250 Choco, "
+                            + "300 Antique, 300 Dokuro, 45,000 Pol, 24,000,000 Emeralds) "
+                            + "and name the coin items after the pack's currencies (Copper "
+                            + "Zeni, Antique Copper Zeni, ...). Off = Lightman's Currency's "
+                            + "stock display and stock coin names, byte for byte.")
                     .define(ZENI_NAMING_KEY, true);
 
     /** Whether coin drops are filtered to humanoid monsters (default on). */
