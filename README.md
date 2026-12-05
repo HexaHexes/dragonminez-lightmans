@@ -4,35 +4,68 @@ DragonMine Z: Lightman's Currency Support gives the Dragon Ball side of your
 pack a working economy by wiring it into Lightman's Currency. The traders in
 Namek, at Capsule Corp and in the Demon World - and DMZ Sparking's saga
 merchants - stop asking for plain emeralds and take coins instead, your
-balance is counted in Zeni the way the series counts it, and the enemies you
-fight drop those same coins when you take them down.
+balance is counted in Zeni the way the series counts it while Dokuro and Pol
+cover their own worlds, and the enemies you fight drop those same coins when
+you take them down.
 
 ## What it does
 
 **Trades take coins instead of emeralds.** Every DragonMine Z and DMZ
 Sparking trade that costs or pays emeralds now costs and pays Lightman's
-Currency coins - the same ladder of coins Lightman's uses everywhere else,
-from a single copper coin upward. Only the emerald side of a trade changes,
-on both what you hand over and what you receive; anything a trade asks for
-in other items is left exactly as it was.
+Currency coins: one emerald converts to one coin of the emerald tier, an
+emerald block to nine, on both what you hand over and what you receive - in
+whichever currency the merchant's region uses, described below. Anything a
+trade asks for in other items is left exactly as it was.
+
+**Which currency follows where.** The ladder is decided by where the merchant
+stands: Namek, New Namek and the Demon Realm pay in Dokuro; Vegeta, New
+Vegeta, Frost Origin, Space and the Ship Interiors pay in Pol; the
+Overworld, the Nether, the End, Future Earth and every other dimension pay
+in Zeni. The same rule decides which coins a kill drops in each region.
 
 **Your money reads as Zeni.** Balances show up as Zeni totals: the standard
 coin ladder counts as Zeni (Ƶ), chocolate coins as Choco Zeni (CƵ), and
-antique coins as Antique Zeni (AƵ). One copper coin is worth one Zeni. This
-naming is on by default, and a single server switch turns it off to put
-Lightman's Currency's own display back, untouched.
+antique coins as Antique Zeni (AƵ) - Lightman's antique coins are a third
+Zeni ladder of their own. Dokuro (DƵ) and Pol (PƵ) have no official unicode
+symbol, so this pack uses a D or a P in front of the Zeni mark. One copper
+coin is worth one Zeni, and totals group their thousands the way the series
+prints them - Ƶ 24,000,000 - whatever locale the server and the client run.
+The coins themselves are renamed to match - Copper Zeni, Choco Copper Zeni,
+Antique Copper Zeni and the rest of the ladder - and the whole display is on
+by default behind a single server switch that puts Lightman's Currency's own
+display and stock coin names back, untouched. Dokuro and Pol coins keep
+their own names either way; only Lightman's coins are ever renamed.
 
 **Only humanoid monsters drop coins.** By default the coin drops are
-restricted to human-shaped foes: vanilla's zombies, skeletons and pillagers,
-DragonMine Z's bandits, Red Ribbon soldiers and Frieza's troops, and the
-humanoid fighters in DMZ Sparking all pay out - while beasts, dinosaurs,
-dragons and other monsters drop nothing. Flip the switch and every mob on
-Lightman's Currency's own drop lists pays again, exactly as that mod ships
-them. Which mobs count as humanoid is kept in a datapack tag, so a pack can
-add or remove entries without waiting for a mod update.
+restricted to a humanoid roster: vanilla's zombies, skeletons, spiders and
+pillagers, DragonMine Z's bandits, Red Ribbon soldiers and Frieza's troops,
+and the humanoid fighters in DMZ Sparking all pay out - while beasts,
+dinosaurs, dragons and other monsters drop nothing. Flip the switch and
+Lightman's Currency's own drop lists decide who drops coins with no
+humanoid filter; the region and Frieza coin rules still apply either way.
+Which mobs count as humanoid lives in the datapack tag
+`#dragonminez_lightmans:coin_drop_humanoids`, so a pack can add or remove
+entries without waiting for a mod update.
 
-Drops follow Lightman's Currency's usual rules: the kill has to be yours,
-and spawner-farmed or automated kills answer to that mod's own settings.
+**Frieza's forces pay their own way.** Soldiers, the Ginyu Force and the
+army's bosses are the one exception to the region rule. In Namek, New Namek
+or the Demon Realm they drop a fifty-fifty mix of Dokuro and Pol by value -
+an odd coin goes to Dokuro - and everywhere else, the Overworld included,
+they drop Pol alone, boss pools included. Each half follows its own switch:
+turn Pol off and the Pol half becomes Zeni, a Dokuro and Zeni blend in
+Namek; turn both off and the mix is plain Zeni.
+
+Drops otherwise follow Lightman's Currency's usual rules: a player has to
+land the killing blow for ordinary mobs (boss pools pay out regardless), and
+spawner-farmed or automated fake-player kills answer to that mod's own
+settings.
+
+**One step for existing worlds.** Lightman's saved drop lists win over this
+mod's roster whenever they were written first, so on a world where
+Lightman's Currency ran before this mod's coin drops existed, open
+`config/lightmanscurrency-common.txt`, delete the `[loot.entities.lists]`
+section once and restart the server - the roster re-seeds itself then.
+Fresh installs need nothing.
 
 The mod runs entirely on the server. Players don't need it installed to join
 or to see any of this - a server running DragonMine Z: Lightman's Currency
@@ -46,19 +79,29 @@ with [Configured](https://www.curseforge.com/minecraft/mc-mods/configured)
 installed, the values can be edited in-game from the mod list without
 restarting.
 
-`dragonminez_lightmans-server.toml` holds two switches:
+`dragonminez_lightmans-server.toml` holds four switches:
 
-- `zeniNaming` (default **on**) - money is displayed as Zeni totals
-  (Ƶ / CƵ / AƵ). Turn it off and Lightman's Currency's display comes back
-  unchanged.
+- `dokuroEnabled` (default **on**) - Namek, New Namek and the Demon Realm
+  pay in Dokuro. Turn it off and those trades and drops pay Zeni instead -
+  same coins, same amounts - while the Dokuro chain stays registered, so
+  coins you already hold remain depositable money.
+- `polEnabled` (default **on**) - Vegeta, New Vegeta, Frost Origin, Space
+  and the Ship Interiors pay in Pol, falling back to Zeni the same way when
+  it is off.
+- `zeniNaming` (default **on**) - money is displayed as Zeni totals (Ƶ / CƵ
+  / AƵ / DƵ / PƵ) and Lightman's coins carry their pack names (Copper Zeni
+  and friends). Turn it off and Lightman's Currency's own display and stock
+  coin names come back unchanged; Dokuro and Pol coins always keep their own
+  names.
 - `humanoidDropsOnly` (default **on**) - only humanoid monsters drop coins,
   across DragonMine Z, DMZ Sparking and vanilla mobs alike. Turn it off and
   Lightman's Currency's stock drop lists decide who drops coins, with no
-  humanoid filter.
+  humanoid filter; the region and Frieza coin rules still apply.
 
 Trading in coins isn't optional - that's what this mod is for - and the
-humanoid roster itself lives in the `#dragonminez_lightmans:coin_drop_humanoids`
-entity tag if a pack wants to adjust it.
+humanoid roster itself lives in the
+`#dragonminez_lightmans:coin_drop_humanoids` entity tag if a pack wants to
+adjust it.
 
 ## Dependencies
 
