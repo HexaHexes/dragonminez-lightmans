@@ -9,6 +9,7 @@
     "CapsuleCorpTradeMixin",
     "ChainDisplayMixin",
     "DemonTradeMixin",
+    "LootDropMixin",
     "NamekTradeMixin",
     "SparkingTradeMixin"
   ],

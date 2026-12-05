@@ -31,6 +31,9 @@ public final class ServerConfig {
     /** Server key: whether LC's money reads as Zeni (default on). */
     public static final String ZENI_NAMING_KEY = "zeniNaming";
 
+    /** Server key: whether only humanoid monsters drop coins (default on). */
+    public static final String HUMANOID_DROPS_ONLY_KEY = "humanoidDropsOnly";
+
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
     /** Whether trades and drops may pay in the Dokuro ladder. */
@@ -59,6 +62,15 @@ public final class ServerConfig {
                             + "display and stock coin names, byte for byte.")
                     .define(ZENI_NAMING_KEY, true);
 
+    /** Whether coin drops are filtered to humanoid monsters (default on). */
+    public static final ForgeConfigSpec.BooleanValue HUMANOID_DROPS_ONLY =
+            SERVER.comment("Only humanoid monsters drop coins: entity types in the "
+                            + "#dragonminez_lightmans:coin_drop_humanoids tag pay, and "
+                            + "every other mob on Lightman's Currency's droplist stops "
+                            + "paying. Off = Lightman's stock droplist with no filter - "
+                            + "the region and Frieza coin rules still apply.")
+                    .define(HUMANOID_DROPS_ONLY_KEY, true);
+
     /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
     public static final ForgeConfigSpec SPEC = SERVER.build();
 
@@ -78,5 +90,10 @@ public final class ServerConfig {
     /** Whether money reads as Zeni right now (live read, default on). */
     public static boolean zeniNaming() {
         return ZENI_NAMING.get();
+    }
+
+    /** Whether only humanoid monsters drop coins right now (live read, default on). */
+    public static boolean humanoidDropsOnly() {
+        return HUMANOID_DROPS_ONLY.get();
     }
 }

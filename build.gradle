@@ -234,11 +234,15 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     // SERVER configs live under world/serverconfig/; drop ours before the run
     // so the harness always boots the shipped defaults - a leftover file would
     // carry stale toggle values (dokuroEnabled/polEnabled) into the tests.
+    // Lightman's own droplist config is a server config too: a saved file
+    // wins over listener defaults, so it must also start ungenerated or the
+    // seeded roster (issue #3) never reaches the tier lookup.
     doFirst {
         delete 'run/world/serverconfig/dragonminez_lightmans-server.toml'
+        delete 'run/config/lightmanscurrency-common.txt'
     }
 
-    def expectedTests = 13
+    def expectedTests = 17
     doLast {
         def log = file('run/logs/latest.log')
         if (!log.exists()) {
