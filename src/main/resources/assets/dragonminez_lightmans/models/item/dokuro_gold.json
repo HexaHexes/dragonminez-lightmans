@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "dragonminez_lightmans:item/dokuro_gold"
+    "layer0": "lightmanscurrency:item/coin_gold"
   }
 }
