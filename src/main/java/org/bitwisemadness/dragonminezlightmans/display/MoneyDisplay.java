@@ -18,7 +18,7 @@ public final class MoneyDisplay {
     public static final String ZENI = "Zeni";
 
     /** Chocolate chain name. */
-    public static final String CHOCOLATE = "Choco";
+    public static final String CHOCOLATE = "Chocolate";
 
     /** Antique money name - LC's ancient coins are the third Zeni ladder. */
     public static final String ANTIQUE = "Antique";
