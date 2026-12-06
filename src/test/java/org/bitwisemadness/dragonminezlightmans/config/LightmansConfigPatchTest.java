@@ -24,6 +24,8 @@ class LightmansConfigPatchTest {
             + "\t#T1 loot item.\n"
             + "\tlootItemT1=\"lightmanscurrency:coin_copper\"\n"
             + "\tlootItemT6=\"lightmanscurrency:coin_netherite\"\n"
+            + "[events]\n"
+            + "\tlootReplacements=true\n"
             + "[villagers.modification]\n"
             + "\tchangeVanillaTrades=true\n"
             + "\tchangeWanderingTrades=true\n"
@@ -36,7 +38,7 @@ class LightmansConfigPatchTest {
     @Test
     void dropsOnPinsZeniLootIdsAndKeepsEveryComment() {
         List<String> patched = LightmansConfigPatch.patchLines(sampleLines(),
-                LightmansConfigPatch.stance(true, true));
+                LightmansConfigPatch.stance(true, true, false));
 
         assertNotSame(sampleLines(), patched);
         String joined = String.join("\n", patched);
@@ -55,7 +57,7 @@ class LightmansConfigPatchTest {
     @Test
     void dropsOffRestoresStockLootIds() {
         List<String> patched = LightmansConfigPatch.patchLines(sampleLines(),
-                LightmansConfigPatch.stance(false, false));
+                LightmansConfigPatch.stance(false, false, false));
 
         String joined = String.join("\n", patched);
         assertTrue(joined.contains(
@@ -66,7 +68,7 @@ class LightmansConfigPatchTest {
 
     @Test
     void tradesOnStandsDownLightmansVanillaConversion() {
-        Map<String, String> stance = LightmansConfigPatch.stance(true, true);
+        Map<String, String> stance = LightmansConfigPatch.stance(true, true, false);
         assertEquals("false", stance.get("changeVanillaTrades"));
         assertEquals("false", stance.get("changeModdedTrades"));
         assertEquals("false", stance.get("changeWanderingTrades"));
@@ -79,7 +81,7 @@ class LightmansConfigPatchTest {
 
     @Test
     void tradesOffLeavesLightmansTraderKeysUntouched() {
-        Map<String, String> stance = LightmansConfigPatch.stance(true, false);
+        Map<String, String> stance = LightmansConfigPatch.stance(true, false, false);
         assertTrue(!stance.containsKey("changeVanillaTrades"),
                 "the flags are only pinned while this mod's bridge owns them");
 
@@ -92,15 +94,33 @@ class LightmansConfigPatchTest {
     @Test
     void patchingIsIdempotentAndANoOpWhenNothingMatches() {
         List<String> once = LightmansConfigPatch.patchLines(sampleLines(),
-                LightmansConfigPatch.stance(true, true));
+                LightmansConfigPatch.stance(true, true, false));
         List<String> twice = LightmansConfigPatch.patchLines(once,
-                LightmansConfigPatch.stance(true, true));
+                LightmansConfigPatch.stance(true, true, false));
         assertSame(once, twice, "a second pass changes nothing");
 
         List<String> untouched = List.of("# nothing here");
         assertSame(untouched,
                 LightmansConfigPatch.patchLines(untouched,
-                        LightmansConfigPatch.stance(true, true)),
+                        LightmansConfigPatch.stance(true, true, false)),
                 "a config without the keys is left alone");
+    }
+
+    @Test
+    void chocolateSuppressionStandsDownEventLootReplacement() {
+        Map<String, String> stance = LightmansConfigPatch.stance(true, true, true);
+        assertEquals("false", stance.get("lootReplacements"));
+
+        List<String> patched = LightmansConfigPatch.patchLines(sampleLines(),
+                stance);
+        assertTrue(String.join("\n", patched).contains("\tlootReplacements=false"));
+
+        Map<String, String> stock = LightmansConfigPatch.stance(true, true, false);
+        assertTrue(!stock.containsKey("lootReplacements"),
+                "off leaves Lightman's event key untouched");
+        List<String> untouched = LightmansConfigPatch.patchLines(sampleLines(),
+                stock);
+        assertTrue(String.join("\n", untouched)
+                .contains("\tlootReplacements=true"));
     }
 }

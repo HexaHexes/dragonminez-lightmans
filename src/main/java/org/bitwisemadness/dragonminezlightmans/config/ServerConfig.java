@@ -87,6 +87,12 @@ public final class ServerConfig {
     /** Server key: trades pay this mod's Zeni instead of Lightman's coins or emeralds (default on, issue #39). */
     public static final String ZENI_TRADES_KEY = "zeniTrades";
 
+    /** Server key: chocolate coins never drop (default off, issue #39 workstream 3b). */
+    public static final String SUPPRESS_CHOCOLATE_DROPS_KEY = "suppressChocolateDrops";
+
+    /** Server key: ancient coins never drop (default off, issue #39 workstream 3b). */
+    public static final String SUPPRESS_ANTIQUE_DROPS_KEY = "suppressAntiqueDrops";
+
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
     // --- payment: which emissions this mod performs at all ---------------
@@ -155,6 +161,36 @@ public final class ServerConfig {
                             + "trades convert exactly as they do without this "
                             + "mod.")
                     .define(ZENI_TRADES_KEY, true);
+
+    // --- side-chain drop suppression (issue #39, workstream 3b) -----------
+
+    /**
+     * Whether chocolate coins are kept out of drops (issue #39): on, the
+     * funnel drops no chocolate stack and Lightman's event loot
+     * replacement is stood down in his config, so the seasonal events stop
+     * paying chocolate into entity and chest loot. Off, Lightman's stock
+     * behaviour stands - the family rule: the toggle only ever removes
+     * stock behaviour when flipped. Owner ruling: default off.
+     */
+    public static final ForgeConfigSpec.BooleanValue SUPPRESS_CHOCOLATE_DROPS =
+            SERVER.comment("Keep chocolate coins out of drops: this mod's "
+                            + "funnel drops none, and Lightman's event loot "
+                            + "replacement is disabled in his config. Off = "
+                            + "Lightman's seasonal chocolate behaviour is stock.")
+                    .define(SUPPRESS_CHOCOLATE_DROPS_KEY, false);
+
+    /**
+     * Whether ancient coins are kept out of drops (issue #39, workstream
+     * 3b): on, the funnel drops no antique stack. Lightman's config
+     * carries no antique drop key - a pack-wide scan found antique in no
+     * loot table at all (its sources are seasonal rewards) - so the
+     * funnel is the whole surface. Owner ruling: default off.
+     */
+    public static final ForgeConfigSpec.BooleanValue SUPPRESS_ANTIQUE_DROPS =
+            SERVER.comment("Keep ancient coins out of drops: this mod's "
+                            + "funnel drops none. Off = Lightman's stock "
+                            + "behaviour.")
+                    .define(SUPPRESS_ANTIQUE_DROPS_KEY, false);
 
     /**
      * Side-chain emission switches (issue #16): on, Lightman's own coins
@@ -329,6 +365,16 @@ public final class ServerConfig {
     /** Whether trades pay this mod's Zeni chain right now (live read, default on). */
     public static boolean zeniTrades() {
         return ZENI_TRADES.get();
+    }
+
+    /** Whether chocolate coins are kept out of drops right now (live read, default off). */
+    public static boolean suppressChocolateDrops() {
+        return SUPPRESS_CHOCOLATE_DROPS.get();
+    }
+
+    /** Whether ancient coins are kept out of drops right now (live read, default off). */
+    public static boolean suppressAntiqueDrops() {
+        return SUPPRESS_ANTIQUE_DROPS.get();
     }
 
     /** Whether chocolate coins stay stock in drops right now (live read, default on). */
