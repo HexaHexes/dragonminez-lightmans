@@ -218,6 +218,17 @@ Legacy coin migration (issue #39):
   never touched - they belong to the suppression switches above. Off =
   legacy coins stay exactly as they are.
 
+Money surfaces (issue #40):
+
+- `hideBuiltinChains` (default **on**) - Lightman's main and chocolate
+  chains leave the ATM exchange pages, so this mod's Zeni is the default
+  currency there with Dokuro and Pol beside it. The bank tabs and the
+  wallet's money validity are untouched: money already held always comes
+  back out. Off = the surfaces list every chain as stock.
+- The wallet and the ATM card accept every registered chain's coins by
+  design (a wallet never strands a balance), so Zeni, Dokuro and Pol work
+  there the moment they are registered - no switch needed.
+
 - `dropStatScaling` (default **on**) - a kill's coins scale with the
   dying mob's power: DragonMineZ battle power for mobs its systems
   manage, vanilla health and attack otherwise. A 100-power (or 20-health)

@@ -3,8 +3,14 @@ package org.bitwisemadness.dragonminezlightmans.currency;
 import io.github.lightman314.lightmanscurrency.ModCreativeGroups;
 import io.github.lightman314.lightmanscurrency.api.events.BuildDefaultMoneyDataEvent;
 import io.github.lightman314.lightmanscurrency.api.events.ChainDataReloadedEvent;
+import io.github.lightman314.lightmanscurrency.api.money.coins.atm.data.ATMData;
+import io.github.lightman314.lightmanscurrency.api.money.coins.atm.data.ATMExchangeButtonData;
+import io.github.lightman314.lightmanscurrency.api.money.coins.atm.icons.ATMIconData;
+import io.github.lightman314.lightmanscurrency.api.money.coins.atm.icons.builtin.ItemIcon;
+import io.github.lightman314.lightmanscurrency.api.money.coins.atm.icons.builtin.SimpleArrowIcon;
 import io.github.lightman314.lightmanscurrency.api.money.coins.data.ChainData;
 import io.github.lightman314.lightmanscurrency.api.money.coins.display.builtin.CoinDisplay;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -14,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.bitwisemadness.dragonminezlightmans.DragonMineZLightmans;
 import org.bitwisemadness.dragonminezlightmans.ModItems;
 
@@ -158,7 +165,73 @@ public final class CurrencyChains {
         for (int tier = 1; tier < coins.size(); tier++) {
             ladder = ladder.withCoin(coins.get(tier), CurrencyChainSpec.TIER_RATIO);
         }
+        attachAtmData(builder, coins);
         builder.withDisplay(CoinDisplay.easyDefine());
         return ladder.back();
+    }
+
+    /**
+     * Attaches this chain's ATM exchange pages (issue #40): the same
+     * button layout Lightman's main chain ships - all-up, all-down and
+     * the per-tier up/down pairs - with this chain's own coin ids in the
+     * commands and icons, so the ATM offers every ladder exchange for
+     * our coins exactly as it does for his.
+     *
+     * @param builder the chain builder under construction
+     * @param coins   the chain's six coin suppliers, copper first
+     */
+    private static void attachAtmData(ChainData.Builder builder,
+            List<Supplier<Item>> coins) {
+        ATMData.Builder atm = builder.atmBuilder();
+        atm.addButton(button(5, 34, 82, 18, "exchangeAllUp",
+                ladderIcons(coins, false)));
+        atm.addButton(button(89, 34, 82, 18, "exchangeAllDown",
+                ladderIcons(coins, true)));
+        int[] columns = {6, 41, 75, 109, 144};
+        for (int index = 0; index < columns.length; index++) {
+            String low = CurrencyChainSpec.TIERS.get(index);
+            String high = CurrencyChainSpec.TIERS.get(index + 1);
+            atm.addButton(button(columns[index], 61, 26, 18,
+                    "exchangeDown-" + coinId(coins.get(index + 1)),
+                    List.of(icon(coins.get(index + 1), -2), arrow(),
+                            icon(coins.get(index), 12))));
+            atm.addButton(button(columns[index], 88, 26, 18,
+                    "exchangeUp-" + coinId(coins.get(index)),
+                    List.of(icon(coins.get(index), -2), arrow(),
+                            icon(coins.get(index + 1), 12))));
+        }
+    }
+
+    /** The six-tier ladder icon strip, low-to-high or reversed. */
+    private static List<ATMIconData> ladderIcons(List<Supplier<Item>> coins,
+            boolean reversed) {
+        List<ATMIconData> icons = new ArrayList<>();
+        for (int index = 0; index < coins.size(); index++) {
+            int tier = reversed ? coins.size() - 1 - index : index;
+            icons.add(icon(coins.get(tier), -2 + 14 * index));
+            if (index < coins.size() - 1) {
+                icons.add(new SimpleArrowIcon(10 + 14 * index, 6,
+                        SimpleArrowIcon.ArrowType.RIGHT));
+            }
+        }
+        return icons;
+    }
+
+    private static ATMIconData icon(Supplier<Item> coin, int x) {
+        return new ItemIcon(x, 1, coin.get());
+    }
+
+    private static ATMIconData arrow() {
+        return new SimpleArrowIcon(10, 6, SimpleArrowIcon.ArrowType.RIGHT);
+    }
+
+    private static ATMExchangeButtonData button(int x, int y, int width,
+            int height, String command, List<ATMIconData> icons) {
+        return new ATMExchangeButtonData(x, y, width, height, command, icons);
+    }
+
+    private static String coinId(Supplier<Item> coin) {
+        return DragonMineZLightmans.MOD_ID + ":"
+                + ForgeRegistries.ITEMS.getKey(coin.get());
     }
 }
