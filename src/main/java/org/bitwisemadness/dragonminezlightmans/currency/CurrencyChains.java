@@ -4,6 +4,7 @@ import io.github.lightman314.lightmanscurrency.ModCreativeGroups;
 import io.github.lightman314.lightmanscurrency.api.events.BuildDefaultMoneyDataEvent;
 import io.github.lightman314.lightmanscurrency.api.events.ChainDataReloadedEvent;
 import io.github.lightman314.lightmanscurrency.api.money.coins.data.ChainData;
+import io.github.lightman314.lightmanscurrency.api.money.coins.display.builtin.CoinDisplay;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -73,11 +74,26 @@ public final class CurrencyChains {
      *
      * @param event the live chain map, posted before LC consumes it
      */
+    /**
+     * Gains the chains on every load (issue #1): a chain the persisted
+     * file does not know is added, and a chain whose display predates the
+     * worth-line fix (issue #23) - {@code displayType "null"} loaded empty
+     * display data, so hover tooltips rendered nothing - is force-replaced
+     * so the coin display renders. A chain already carrying a
+     * {@link CoinDisplay} keeps its file contents, manual edits included.
+     *
+     * @param event the live chain map, before it becomes authoritative
+     */
     @SubscribeEvent
     public static void onChainDataReloaded(ChainDataReloadedEvent.Pre event) {
         for (String chain : CurrencyChainSpec.CHAINS) {
-            if (!event.chainExists(chain)) {
+            ChainData existing = event.chainExists(chain)
+                    ? event.getChain(chain)
+                    : null;
+            if (existing == null) {
                 event.addEntry(chainBuilder(chain).build());
+            } else if (!(existing.getDisplayData() instanceof CoinDisplay)) {
+                event.addEntry(chainBuilder(chain).build(), true);
             }
         }
     }
@@ -123,6 +139,14 @@ public final class CurrencyChains {
      * The actual construction - called at most once per chain per JVM by
      * {@link #chainBuilder(String)}.
      *
+     * <p>The coin display attaches here (issue #23): without it the chains
+     * load Lightman's empty display and hover tooltips render nothing.
+     * {@code easyDefine} is the stock convention - it defines an ItemData
+     * for every coin of the chain builder it is created under (this one,
+     * inside this method, where it is the latest builder) with the
+     * standard {@code item.<ns>.<path>.initial/.plural} keys, which this
+     * mod's lang already ships for all twelve coins.</p>
+     *
      * @param chain one of {@link CurrencyChainSpec#CHAINS}
      * @return a fresh builder holding the chain's six-tier ladder
      */
@@ -134,6 +158,7 @@ public final class CurrencyChains {
         for (int tier = 1; tier < coins.size(); tier++) {
             ladder = ladder.withCoin(coins.get(tier), CurrencyChainSpec.TIER_RATIO);
         }
+        builder.withDisplay(CoinDisplay.easyDefine());
         return ladder.back();
     }
 }
