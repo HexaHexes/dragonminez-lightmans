@@ -65,7 +65,7 @@ public final class YenPrices extends SimpleJsonResourceReloadListener {
         }
         ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM
                 .getKey(item);
-        return id == null ? null : INSTANCE.overrides.get(id.toString());
+        return INSTANCE.overrides.get(id.toString());
     }
 
     @Override
