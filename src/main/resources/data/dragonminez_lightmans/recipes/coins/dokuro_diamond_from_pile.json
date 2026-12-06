@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "coin_from_pile",
+  "ingredients": [
+    {
+      "item": "dragonminez_lightmans:dokuro_coinpile_diamond"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "dragonminez_lightmans:dokuro_diamond"
+  }
+}

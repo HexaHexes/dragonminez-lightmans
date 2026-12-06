@@ -3,7 +3,9 @@ package org.bitwisemadness.dragonminezlightmans;
 import io.github.lightman314.lightmanscurrency.common.items.CoinItem;
 import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -42,6 +44,57 @@ public final class ModItems {
     public static final RegistryObject<Item> DOKURO_DIAMOND = registerCoin("dokuro_diamond");
     public static final RegistryObject<Item> DOKURO_NETHERITE = registerCoin("dokuro_netherite");
 
+    // --- storage forms (issue #21): a block item per registered block -----
+
+    public static final RegistryObject<Item> POL_COINPILE_COPPER =
+            blockItem(ModBlocks.POL_COINPILE_COPPER);
+    public static final RegistryObject<Item> POL_COINPILE_IRON =
+            blockItem(ModBlocks.POL_COINPILE_IRON);
+    public static final RegistryObject<Item> POL_COINPILE_GOLD =
+            blockItem(ModBlocks.POL_COINPILE_GOLD);
+    public static final RegistryObject<Item> POL_COINPILE_EMERALD =
+            blockItem(ModBlocks.POL_COINPILE_EMERALD);
+    public static final RegistryObject<Item> POL_COINPILE_DIAMOND =
+            blockItem(ModBlocks.POL_COINPILE_DIAMOND);
+    public static final RegistryObject<Item> POL_COINPILE_NETHERITE =
+            blockItem(ModBlocks.POL_COINPILE_NETHERITE);
+    public static final RegistryObject<Item> POL_COINBLOCK_COPPER =
+            blockItem(ModBlocks.POL_COINBLOCK_COPPER);
+    public static final RegistryObject<Item> POL_COINBLOCK_IRON =
+            blockItem(ModBlocks.POL_COINBLOCK_IRON);
+    public static final RegistryObject<Item> POL_COINBLOCK_GOLD =
+            blockItem(ModBlocks.POL_COINBLOCK_GOLD);
+    public static final RegistryObject<Item> POL_COINBLOCK_EMERALD =
+            blockItem(ModBlocks.POL_COINBLOCK_EMERALD);
+    public static final RegistryObject<Item> POL_COINBLOCK_DIAMOND =
+            blockItem(ModBlocks.POL_COINBLOCK_DIAMOND);
+    public static final RegistryObject<Item> POL_COINBLOCK_NETHERITE =
+            blockItem(ModBlocks.POL_COINBLOCK_NETHERITE);
+    public static final RegistryObject<Item> DOKURO_COINPILE_COPPER =
+            blockItem(ModBlocks.DOKURO_COINPILE_COPPER);
+    public static final RegistryObject<Item> DOKURO_COINPILE_IRON =
+            blockItem(ModBlocks.DOKURO_COINPILE_IRON);
+    public static final RegistryObject<Item> DOKURO_COINPILE_GOLD =
+            blockItem(ModBlocks.DOKURO_COINPILE_GOLD);
+    public static final RegistryObject<Item> DOKURO_COINPILE_EMERALD =
+            blockItem(ModBlocks.DOKURO_COINPILE_EMERALD);
+    public static final RegistryObject<Item> DOKURO_COINPILE_DIAMOND =
+            blockItem(ModBlocks.DOKURO_COINPILE_DIAMOND);
+    public static final RegistryObject<Item> DOKURO_COINPILE_NETHERITE =
+            blockItem(ModBlocks.DOKURO_COINPILE_NETHERITE);
+    public static final RegistryObject<Item> DOKURO_COINBLOCK_COPPER =
+            blockItem(ModBlocks.DOKURO_COINBLOCK_COPPER);
+    public static final RegistryObject<Item> DOKURO_COINBLOCK_IRON =
+            blockItem(ModBlocks.DOKURO_COINBLOCK_IRON);
+    public static final RegistryObject<Item> DOKURO_COINBLOCK_GOLD =
+            blockItem(ModBlocks.DOKURO_COINBLOCK_GOLD);
+    public static final RegistryObject<Item> DOKURO_COINBLOCK_EMERALD =
+            blockItem(ModBlocks.DOKURO_COINBLOCK_EMERALD);
+    public static final RegistryObject<Item> DOKURO_COINBLOCK_DIAMOND =
+            blockItem(ModBlocks.DOKURO_COINBLOCK_DIAMOND);
+    public static final RegistryObject<Item> DOKURO_COINBLOCK_NETHERITE =
+            blockItem(ModBlocks.DOKURO_COINBLOCK_NETHERITE);
+
     private ModItems() {
     }
 
@@ -65,7 +118,41 @@ public final class ModItems {
         throw new IllegalArgumentException("not a chain of this mod: " + chain);
     }
 
+    /**
+     * Every storage-form item, in ladder order per chain, as suppliers so
+     * the creative tab can accept them alongside the coins.
+     *
+     * @return the twenty-four block item suppliers of both chains
+     */
+    public static List<Supplier<Item>> storageItems() {
+        return List.of(
+                POL_COINPILE_COPPER, POL_COINPILE_IRON, POL_COINPILE_GOLD,
+                POL_COINPILE_EMERALD, POL_COINPILE_DIAMOND,
+                POL_COINPILE_NETHERITE,
+                POL_COINBLOCK_COPPER, POL_COINBLOCK_IRON, POL_COINBLOCK_GOLD,
+                POL_COINBLOCK_EMERALD, POL_COINBLOCK_DIAMOND,
+                POL_COINBLOCK_NETHERITE,
+                DOKURO_COINPILE_COPPER, DOKURO_COINPILE_IRON,
+                DOKURO_COINPILE_GOLD, DOKURO_COINPILE_EMERALD,
+                DOKURO_COINPILE_DIAMOND, DOKURO_COINPILE_NETHERITE,
+                DOKURO_COINBLOCK_COPPER, DOKURO_COINBLOCK_IRON,
+                DOKURO_COINBLOCK_GOLD, DOKURO_COINBLOCK_EMERALD,
+                DOKURO_COINBLOCK_DIAMOND, DOKURO_COINBLOCK_NETHERITE);
+    }
+
     private static RegistryObject<Item> registerCoin(String name) {
         return ITEMS.register(name, () -> new CoinItem(new Item.Properties()));
+    }
+
+    /**
+     * The block item for one registered storage block, named after the
+     * block so the two registries stay in lockstep (issue #21).
+     *
+     * @param block the registered block
+     * @return the item registry object for it
+     */
+    private static RegistryObject<Item> blockItem(RegistryObject<Block> block) {
+        return ITEMS.register(block.getId().getPath(),
+                () -> new BlockItem(block.get(), new Item.Properties()));
     }
 }

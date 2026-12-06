@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "coin_pile_from_block",
+  "ingredients": [
+    {
+      "item": "dragonminez_lightmans:pol_coinblock_gold"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "dragonminez_lightmans:pol_coinpile_gold"
+  }
+}

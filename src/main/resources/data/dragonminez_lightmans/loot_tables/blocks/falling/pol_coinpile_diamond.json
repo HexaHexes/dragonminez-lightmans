@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:empty",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dragonminez_lightmans:pol_diamond"
+        }
+      ],
+      "rolls": 9.0
+    }
+  ],
+  "random_sequence": "dragonminez_lightmans:blocks/falling/pol_coinpile_diamond"
+}
