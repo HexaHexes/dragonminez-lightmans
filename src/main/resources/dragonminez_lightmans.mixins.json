@@ -14,7 +14,8 @@
     "NamekTradeMixin",
     "SparkingTournamentPurseMixin",
     "SparkingTradeMixin",
-    "TournamentPurseMixin"
+    "TournamentPurseMixin",
+    "WishMergeMixin"
   ],
   "client": [
     "CoinRenameMixin",

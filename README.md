@@ -71,6 +71,15 @@ land the killing blow for ordinary mobs (boss pools pay out regardless), and
 spawner-farmed or automated fake-player kills answer to that mod's own
 settings.
 
+**Dragon ball wishes pay in coins.** Every dragon's list gains one
+currency wish next to its stock entries: Shenron's "A Mountain of Zeni"
+grants 1,000,000 Zeni as a single emerald coin, Porunga's "A King's
+Ransom" 300,000 Dokuro as thirty gold coins, and the Demon Realm's
+Porunga pays "Demon Realm Payday", 100,000 Dokuro as ten gold coins - all
+in the same hundredfold ladder the pack pays everywhere else. The entries
+merge into DragonMine Z's wish lists on every boot, appended only when
+missing, so restarts and reloads never duplicate them.
+
 **One step for existing worlds.** Lightman's saved drop lists win over this
 mod's roster whenever they were written first, so on a world where
 Lightman's Currency ran before this mod's coin drops existed, open
@@ -144,6 +153,15 @@ Tournaments:
   `Prize: ...` line. Any tournament without an entry pays its
   difficulty stars times `tournamentPursePerStar` (default
   **1,000,000**), so a future tournament is never left empty-handed.
+
+Wishes:
+
+- `moneyWishesEnabled` (default **on**) - each dragon's wish list gains
+  this mod's one currency wish: Shenron's "A Mountain of Zeni" pays
+  1,000,000 Zeni as a single emerald coin, Porunga's "A King's Ransom"
+  300,000 Dokuro as thirty gold coins, and the Demon Realm's Porunga
+  pays "Demon Realm Payday", 100,000 Dokuro as ten gold coins. Turn it
+  off and DragonMine Z's wish lists load exactly as stock.
 
 - `dropStatScaling` (default **on**) - a kill's coins scale with the
   dying mob's power: DragonMineZ battle power for mobs its systems

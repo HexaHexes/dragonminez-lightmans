@@ -6,8 +6,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 /**
  * The mod's SERVER configuration - issue #1 lands the first two keys of the
  * shared {@code dragonminez_lightmans-server.toml}: the currency toggles that
- * decide whether the pack's custom ladders are ever emitted. Issues #2, #3
- * and #16 add their keys to the same spec - never a second file.
+ * decide whether the pack's custom ladders are ever emitted. Issues #2, #3,
+ * #16 and #19 add their keys to the same spec - never a second file.
  *
  * <p>Issue #16 splits the display flag into one naming switch per renamed
  * chain and completes the payment side with one emission switch per chain,
@@ -77,6 +77,9 @@ public final class ServerConfig {
 
     /** Server key: purse per difficulty star for tournaments without an entry (default 1,000,000). */
     public static final String TOURNAMENT_PURSE_PER_STAR_KEY = "tournamentPursePerStar";
+
+    /** Server key: whether this mod appends its money wishes to the dragon wish lists (default on). */
+    public static final String MONEY_WISHES_ENABLED_KEY = "moneyWishesEnabled";
 
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
@@ -241,6 +244,23 @@ public final class ServerConfig {
                     .defineInRange(TOURNAMENT_PURSE_PER_STAR_KEY, 1_000_000L, 0L,
                             Long.MAX_VALUE);
 
+    // --- wishes (issue #19) ----------------------------------------------
+
+    /**
+     * The money-wish merge (issue #19): with it on, every dragon's wish
+     * list gains this mod's single currency wish - Zeni for Shenron,
+     * Dokuro for Porunga and the Demon Realm's Porunga - granted as coin
+     * stacks of that dimension's ladder. Off, DragonMine Z's lists load
+     * exactly as its own configs and defaults define them: this toggle
+     * only ever disables this mod's own addition.
+     */
+    public static final ForgeConfigSpec.BooleanValue MONEY_WISHES_ENABLED =
+            SERVER.comment("Append this mod's money wishes to DragonMine Z's dragon "
+                            + "wish lists (one currency wish per dragon, paid in that "
+                            + "dimension's ladder). Off = DragonMine Z's wish lists "
+                            + "load stock.")
+                    .define(MONEY_WISHES_ENABLED_KEY, true);
+
     /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
     public static final ForgeConfigSpec SPEC = SERVER.build();
 
@@ -335,5 +355,10 @@ public final class ServerConfig {
     /** The purse per difficulty star for unknown tournaments right now (live read, default 1,000,000). */
     public static long tournamentPursePerStar() {
         return TOURNAMENT_PURSE_PER_STAR.get();
+    }
+
+    /** Whether the money-wish merge runs right now (live read, default on). */
+    public static boolean moneyWishesEnabled() {
+        return MONEY_WISHES_ENABLED.get();
     }
 }

@@ -1,0 +1,17 @@
+{
+  "dragon": "shenron",
+  "wishes": [
+    {
+      "type": "item_list_wish",
+      "name": "wish.shenron.money.name",
+      "description": "wish.shenron.money.desc",
+      "items": [
+        {
+          "count": 1,
+          "itemId": "lightmanscurrency:coin_emerald",
+          "itemType": "generic_item"
+        }
+      ]
+    }
+  ]
+}
