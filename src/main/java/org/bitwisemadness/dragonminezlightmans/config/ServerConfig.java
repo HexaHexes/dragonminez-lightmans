@@ -93,6 +93,9 @@ public final class ServerConfig {
     /** Server key: ancient coins never drop (default off, issue #39 workstream 3b). */
     public static final String SUPPRESS_ANTIQUE_DROPS_KEY = "suppressAntiqueDrops";
 
+    /** Server key: legacy Lightman coins convert to this mod's Zeni (default on, issue #39 workstream 6). */
+    public static final String MIGRATE_LEGACY_COINS_KEY = "migrateLegacyCoins";
+
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
     // --- payment: which emissions this mod performs at all ---------------
@@ -191,6 +194,24 @@ public final class ServerConfig {
                             + "funnel drops none. Off = Lightman's stock "
                             + "behaviour.")
                     .define(SUPPRESS_ANTIQUE_DROPS_KEY, false);
+
+    /**
+     * Whether legacy Lightman coins convert to this mod's Zeni (issue #39,
+     * workstream 6): on, the standard-chain coins in a joining player's
+     * inventory and in any container they open become this mod's
+     * {@code zeni_*} coins tier for tier - worth-preserving, naturally
+     * idempotent (converted stacks are already Zeni). Chocolate and
+     * antique coins are never touched: they belong to the suppression
+     * path (the owner's ruling - only the normal coins migrate). The
+     * owner's ruling: default on.
+     */
+    public static final ForgeConfigSpec.BooleanValue MIGRATE_LEGACY_COINS =
+            SERVER.comment("Convert Lightman's standard coins to this mod's "
+                            + "Zeni coins - tier for tier, worth preserved - "
+                            + "in joining players' inventories and in "
+                            + "containers they open. Off = legacy coins stay "
+                            + "exactly as they are.")
+                    .define(MIGRATE_LEGACY_COINS_KEY, true);
 
     /**
      * Side-chain emission switches (issue #16): on, Lightman's own coins
@@ -375,6 +396,11 @@ public final class ServerConfig {
     /** Whether ancient coins are kept out of drops right now (live read, default off). */
     public static boolean suppressAntiqueDrops() {
         return SUPPRESS_ANTIQUE_DROPS.get();
+    }
+
+    /** Whether legacy Lightman coins convert to this mod's Zeni right now (live read, default on). */
+    public static boolean migrateLegacyCoins() {
+        return MIGRATE_LEGACY_COINS.get();
     }
 
     /** Whether chocolate coins stay stock in drops right now (live read, default on). */
