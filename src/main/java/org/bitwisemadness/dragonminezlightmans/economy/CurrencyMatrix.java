@@ -18,10 +18,12 @@ import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChainSpec;
 public final class CurrencyMatrix {
 
     /**
-     * Lightman's standard chain - Zeni. The id is LC's own ({@code main});
+     * Lightman's standard chain - the stock Zeni ladder this mod's own
+     * {@link CurrencyChainSpec#ZENI_CHAIN} replaces when the emission
+     * switches are on (issue #39). The id is Lightman's own ({@code main});
      * written here so the pure table never loads Lightman's classes.
      */
-    public static final String ZENI_CHAIN = "main";
+    public static final String LC_MAIN_CHAIN = "main";
 
     /** Dokuro dimensions: Namek, New Namek, the Demon Realm. */
     private static final Set<String> DOKURO_DIMENSIONS = Set.of(
@@ -48,16 +50,37 @@ public final class CurrencyMatrix {
      * @param dimensionId   the merchant's dimension ({@code level.dimension()})
      * @param dokuroEnabled whether Dokuro emissions are allowed
      * @param polEnabled    whether Pol emissions are allowed
-     * @return {@code dokuro}, {@code pol} or {@code main} (Zeni)
+     * @return {@code dokuro}, {@code pol} or {@code main} (stock Zeni)
      */
-    public static String chainFor(String dimensionId, boolean dokuroEnabled, boolean polEnabled) {
+    public static String chainFor(String dimensionId, boolean dokuroEnabled,
+            boolean polEnabled) {
+        return chainFor(dimensionId, dokuroEnabled, polEnabled, false);
+    }
+
+    /**
+     * The ladder a trade in a dimension pays in, with this mod's own Zeni
+     * chain in the picture (issue #39): with {@code ownZeni} on, every
+     * Zeni outcome - the unlisted dimensions and the Dokuro/Pol fallbacks
+     * when their toggles are off - resolves to this mod's {@code zeni}
+     * chain instead of Lightman's {@code main}, so the caller's coin-id
+     * lookup lands on this mod's coins.
+     *
+     * @param dimensionId   the merchant's dimension ({@code level.dimension()})
+     * @param dokuroEnabled whether Dokuro emissions are allowed
+     * @param polEnabled    whether Pol emissions are allowed
+     * @param ownZeni       whether Zeni outcomes use this mod's chain
+     * @return {@code dokuro}, {@code pol}, {@code zeni} or {@code main}
+     */
+    public static String chainFor(String dimensionId, boolean dokuroEnabled,
+            boolean polEnabled, boolean ownZeni) {
+        String zeni = ownZeni ? CurrencyChainSpec.ZENI_CHAIN : LC_MAIN_CHAIN;
         if (DOKURO_DIMENSIONS.contains(dimensionId)) {
-            return dokuroEnabled ? CurrencyChainSpec.DOKURO_CHAIN : ZENI_CHAIN;
+            return dokuroEnabled ? CurrencyChainSpec.DOKURO_CHAIN : zeni;
         }
         if (POL_DIMENSIONS.contains(dimensionId)) {
-            return polEnabled ? CurrencyChainSpec.POL_CHAIN : ZENI_CHAIN;
+            return polEnabled ? CurrencyChainSpec.POL_CHAIN : zeni;
         }
-        return ZENI_CHAIN;
+        return zeni;
     }
 
     /**
@@ -83,6 +106,9 @@ public final class CurrencyMatrix {
      * @return the item id of that tier on that ladder
      */
     public static String coinItemId(String chainId, String tier) {
+        if (CurrencyChainSpec.ZENI_CHAIN.equals(chainId)) {
+            return "dragonminez_lightmans:zeni_" + tier;
+        }
         if (CurrencyChainSpec.DOKURO_CHAIN.equals(chainId)) {
             return "dragonminez_lightmans:dokuro_" + tier;
         }

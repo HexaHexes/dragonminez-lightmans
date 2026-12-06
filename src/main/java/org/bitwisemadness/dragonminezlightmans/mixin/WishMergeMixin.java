@@ -43,7 +43,8 @@ public abstract class WishMergeMixin {
             }
             Map<String, List<Wish>> current = DragonWishRegistry.getServerWishes();
             Map<String, List<Wish>> merged = MoneyWishes.merge(
-                    current, server.getResourceManager());
+                    current, server.getResourceManager(),
+                    ServerConfig.zeniDrops());
             if (merged != current) {
                 DragonWishRegistry.setServerWishes(merged);
                 long changed = merged.entrySet().stream()

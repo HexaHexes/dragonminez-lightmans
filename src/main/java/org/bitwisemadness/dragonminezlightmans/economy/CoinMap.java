@@ -298,7 +298,8 @@ public final class CoinMap {
             return offer;
         }
         String chainId = CurrencyMatrix.chainFor(dimension.location().toString(),
-                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled());
+                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled(),
+                ServerConfig.zeniTrades());
         ItemStack baseCostA = offer.getBaseCostA();
         ItemStack costB = offer.getCostB();
         ItemStack result = offer.getResult();

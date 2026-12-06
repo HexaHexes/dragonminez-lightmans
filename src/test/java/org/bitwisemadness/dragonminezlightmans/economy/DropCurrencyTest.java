@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  */
 class DropCurrencyTest {
 
-    private static final String ZENI = CurrencyMatrix.ZENI_CHAIN;
+    private static final String ZENI = CurrencyMatrix.LC_MAIN_CHAIN;
     private static final String DOKURO = CurrencyChainSpec.DOKURO_CHAIN;
     private static final String POL = CurrencyChainSpec.POL_CHAIN;
 
@@ -110,8 +110,26 @@ class DropCurrencyTest {
     private static void assertLadders(String dimensionId, boolean frieza,
             boolean dokuroEnabled, boolean polEnabled, String first, String second) {
         assertEquals(new DropCurrency.Ladders(first, second),
-                DropCurrency.laddersFor(dimensionId, frieza, dokuroEnabled, polEnabled),
+                DropCurrency.laddersFor(dimensionId, frieza, dokuroEnabled, polEnabled,
+                        false),
                 dimensionId + " frieza=" + frieza
                         + " dokuro=" + dokuroEnabled + " pol=" + polEnabled);
+    }
+
+    /** Issue #39: with the switch on, every Zeni outcome is this mod's chain. */
+    @Test
+    void ownZeniReplacesZeniOutcomes() {
+        assertEquals(new DropCurrency.Ladders("zeni", "zeni"),
+                DropCurrency.laddersFor("minecraft:overworld", false,
+                        true, true, true));
+        assertEquals(new DropCurrency.Ladders("dokuro", "dokuro"),
+                DropCurrency.laddersFor("dragonminez:namek", false,
+                        true, true, true));
+        assertEquals(new DropCurrency.Ladders("dokuro", "zeni"),
+                DropCurrency.laddersFor("dragonminez:namek", true,
+                        true, false, true));
+        assertEquals(new DropCurrency.Ladders("zeni", "zeni"),
+                DropCurrency.laddersFor("dmzsparking:vegeta", false,
+                        true, false, true));
     }
 }

@@ -81,6 +81,12 @@ public final class ServerConfig {
     /** Server key: whether this mod appends its money wishes to the dragon wish lists (default on). */
     public static final String MONEY_WISHES_ENABLED_KEY = "moneyWishesEnabled";
 
+    /** Server key: drops pay this mod's Zeni instead of Lightman's coins (default on, issue #39). */
+    public static final String ZENI_DROPS_KEY = "zeniDrops";
+
+    /** Server key: trades pay this mod's Zeni instead of Lightman's coins or emeralds (default on, issue #39). */
+    public static final String ZENI_TRADES_KEY = "zeniTrades";
+
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
     // --- payment: which emissions this mod performs at all ---------------
@@ -116,6 +122,39 @@ public final class ServerConfig {
                             + "material, same counts; the chain itself stays registered, so "
                             + "held Pol remains depositable money.")
                     .define(POL_ENABLED_KEY, true);
+
+    // --- own Zeni emission (issue #39) ------------------------------------
+
+    /**
+     * Whether drops pay this mod's Zeni chain (issue #39): on, every coin
+     * our side of the drop funnel resolves through this mod's {@code zeni}
+     * chain - Lightman's config tier items are patched to our coins and the
+     * funnel re-denominates from there - and Lightman's regular coins stop
+     * dropping. Off, Lightman's own ladder pays exactly as it does stock.
+     * The owner's ruling: default on.
+     */
+    public static final ForgeConfigSpec.BooleanValue ZENI_DROPS =
+            SERVER.comment("Pay drops in this mod's Zeni chain instead of "
+                            + "Lightman's standard coins (Lightman's loot tier "
+                            + "items are patched to the pack's coins to match). "
+                            + "Off = Lightman's stock coins drop exactly as they "
+                            + "do without this mod.")
+                    .define(ZENI_DROPS_KEY, true);
+
+    /**
+     * Whether trades pay this mod's Zeni chain (issue #39): on, every
+     * trade this bridge converts resolves Zeni outcomes through this mod's
+     * {@code zeni} chain, and Lightman's own vanilla-trader conversion is
+     * stood down so this bridge's yen-priced pass owns it. Off, trades pay
+     * Lightman's coins or raw emeralds exactly as they do stock. The
+     * owner's ruling: default on.
+     */
+    public static final ForgeConfigSpec.BooleanValue ZENI_TRADES =
+            SERVER.comment("Pay trades in this mod's Zeni chain instead of "
+                            + "Lightman's standard coins or raw emeralds. Off = "
+                            + "trades convert exactly as they do without this "
+                            + "mod.")
+                    .define(ZENI_TRADES_KEY, true);
 
     /**
      * Side-chain emission switches (issue #16): on, Lightman's own coins
@@ -280,6 +319,16 @@ public final class ServerConfig {
     /** Whether Pol emissions are allowed right now (live read, default on). */
     public static boolean polEnabled() {
         return POL_ENABLED.get();
+    }
+
+    /** Whether drops pay this mod's Zeni chain right now (live read, default on). */
+    public static boolean zeniDrops() {
+        return ZENI_DROPS.get();
+    }
+
+    /** Whether trades pay this mod's Zeni chain right now (live read, default on). */
+    public static boolean zeniTrades() {
+        return ZENI_TRADES.get();
     }
 
     /** Whether chocolate coins stay stock in drops right now (live read, default on). */

@@ -25,7 +25,8 @@ class CurrencyChainSpecTest {
 
     @Test
     void chainsAndTiersAreTheRuledOnes() {
-        assertEquals(List.of("pol", "dokuro"), CurrencyChainSpec.CHAINS);
+        assertEquals(List.of("zeni", "pol", "dokuro"),
+                CurrencyChainSpec.CHAINS);
         assertEquals(List.of("copper", "iron", "gold", "emerald", "diamond", "netherite"),
                 CurrencyChainSpec.TIERS);
         assertEquals(100, CurrencyChainSpec.TIER_RATIO);

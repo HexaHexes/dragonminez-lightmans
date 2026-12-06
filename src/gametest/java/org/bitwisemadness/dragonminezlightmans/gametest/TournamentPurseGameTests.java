@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.bitwisemadness.dragonminezlightmans.DragonMineZLightmans;
+import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
 import org.bitwisemadness.dragonminezlightmans.economy.TournamentPurse;
 
 /**
@@ -36,6 +37,7 @@ public final class TournamentPurseGameTests {
     /** A purse lands as venue-ladder coins in the champion's inventory. */
     @GameTest(template = "empty")
     public static void purse_pays_venue_ladder_coins(GameTestHelper helper) {
+        ServerConfig.ZENI_DROPS.set(false);
         Player champion = helper.makeMockPlayer();
 
         // 1,250 Zeni in the Overworld: twelve iron and fifty copper.

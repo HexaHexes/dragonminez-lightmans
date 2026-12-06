@@ -90,6 +90,16 @@ material as a Zeni one, named for its chain. Everything mines with a
 pickaxe, the blocks of coins work as beacon bases, and the gold forms are
 loved by piglins - exactly where Lightman's own storage sits.
 
+**Zeni is this mod's own coin.** Behind the two switches described below
+(default **on**), every Zeni this pack emits - kills, purses, wishes and
+trades, vanilla villagers included - lands as this mod's `zeni_*` coins
+rather than Lightman's standard ladder: Lightman's loot tier items are
+re-pinned to match on every start (and back to his stock ids when the
+drops switch is off), and his own vanilla-trader conversion stands down so
+this mod's yen-priced bridge owns those offers. Lightman's chain itself
+stays intact and re-pinned, so existing balances, the ATM and his own
+mechanisms keep working - the coins simply stop being this pack's.
+
 **One step for existing worlds.** Lightman's saved drop lists win over this
 mod's roster whenever they were written first, so on a world where
 Lightman's Currency ran before this mod's coin drops existed, open
@@ -172,6 +182,24 @@ Wishes:
   300,000 Dokuro as thirty gold coins, and the Demon Realm's Porunga
   pays "Demon Realm Payday", 100,000 Dokuro as ten gold coins. Turn it
   off and DragonMine Z's wish lists load exactly as stock.
+
+Zeni switches (issue #39, both default **on** - the owner's out-of-the-box
+ruling):
+
+- `zeniDrops` - drops pay this mod's Zeni chain. Lightman's config loot
+  tier items are re-pinned to the pack's `zeni_*` coins while this is on
+  and back to his stock ids when it is off (a pristine `.bak` of
+  `lightmanscurrency-common.txt` sits beside the file before the first
+  change), so kill drops, tournament purses and dragon ball wishes all
+  land as the pack's own coins. Off = Lightman's standard coins drop
+  exactly as they do without this mod.
+- `zeniTrades` - trades pay this mod's Zeni instead of Lightman's coins
+  or raw emeralds, and Lightman's own vanilla villager and wandering
+  trader conversion is stood down in his config so this mod's yen-priced
+  bridge owns those offers (villagers and wandering traders convert with
+  the same spread and yen table as the DMZ and Sparking bridges, in the
+  trading entity's own dimension). Off = Lightman's conversion keys are
+  left untouched, admin edits included.
 
 - `dropStatScaling` (default **on**) - a kill's coins scale with the
   dying mob's power: DragonMineZ battle power for mobs its systems

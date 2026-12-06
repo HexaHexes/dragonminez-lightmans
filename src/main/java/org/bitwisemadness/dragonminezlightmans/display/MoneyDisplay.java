@@ -51,6 +51,7 @@ public final class MoneyDisplay {
         }
         return switch (chainId) {
             case "main" -> ZENI;
+            case "zeni" -> ZENI;
             case "chocolate_coins" -> CHOCOLATE;
             case "dokuro" -> DOKURO;
             case "pol" -> POL;

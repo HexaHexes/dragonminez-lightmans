@@ -132,6 +132,7 @@ public final class CoinDropGameTests {
     /** The gate: a zombie pays, a slime is silent, off = stock behaviour. */
     @GameTest(template = "empty")
     public static void humanoid_gate_filters_and_toggles(GameTestHelper helper) {
+        ServerConfig.ZENI_DROPS.set(false);
         try {
             ServerConfig.HUMANOID_DROPS_ONLY.set(true);
             if (!killPays(helper, EntityType.ZOMBIE)) {
@@ -158,6 +159,7 @@ public final class CoinDropGameTests {
     /** A Frieza soldier in the Overworld pays Pol coins, never Zeni. */
     @GameTest(template = "empty")
     public static void frieza_overworld_pays_pol(GameTestHelper helper) {
+        ServerConfig.ZENI_DROPS.set(false);
         try {
             ServerConfig.HUMANOID_DROPS_ONLY.set(true);
             ServerConfig.DOKURO_ENABLED.set(true);
@@ -196,6 +198,7 @@ public final class CoinDropGameTests {
     /** A Namek Frieza kill splits50/50 across Dokuro and Pol, exactly. */
     @GameTest(template = "empty")
     public static void frieza_namek_split_denominates_both_ladders(GameTestHelper helper) {
+        ServerConfig.ZENI_DROPS.set(false);
         try {
             ServerConfig.DOKURO_ENABLED.set(true);
             ServerConfig.POL_ENABLED.set(true);

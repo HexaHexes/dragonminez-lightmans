@@ -50,6 +50,7 @@ public final class ZeniNamingState {
         }
         return switch (chainId) {
             case "main" -> zeni;
+            case "zeni" -> zeni;
             case "chocolate_coins" -> chocolate;
             case "antique" -> antique;
             case "dokuro" -> dokuro;
@@ -86,6 +87,7 @@ public final class ZeniNamingState {
     public static void setChain(String chainId, boolean value) {
         switch (chainId) {
             case "main" -> zeni = value;
+            case "zeni" -> zeni = value;
             case "chocolate_coins" -> chocolate = value;
             case "antique" -> antique = value;
             case "dokuro" -> dokuro = value;
