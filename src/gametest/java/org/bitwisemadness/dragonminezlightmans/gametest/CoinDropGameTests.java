@@ -395,4 +395,59 @@ public final class CoinDropGameTests {
             return ids;
         }
     }
+
+    /** Issue #39 workstream 3b: suppressed side chains leave the funnel. */
+    @GameTest(template = "empty")
+    public static void side_chain_suppression_filters_the_funnel(
+            GameTestHelper helper) {
+        ServerConfig.SUPPRESS_CHOCOLATE_DROPS.set(true);
+        ServerConfig.SUPPRESS_ANTIQUE_DROPS.set(true);
+        ServerConfig.ZENI_ENABLED.set(true);
+        ServerConfig.ZENI_DROPS.set(false);
+        try {
+            ItemStack chocolate = stack("lightmanscurrency:coin_chocolate_copper");
+            ItemStack antique = stack("lightmanscurrency:coin_ancient");
+            ItemStack main = stack("lightmanscurrency:coin_iron");
+            if (chocolate.isEmpty() || antique.isEmpty() || main.isEmpty()) {
+                helper.fail("test coins are not registered");
+                return;
+            }
+
+            List<ItemStack> kept = CoinDropRewrite.rewrite(
+                    List.of(chocolate, antique, main),
+                    "minecraft:overworld", false);
+            if (kept.size() != 1 || !is(kept.get(0), "lightmanscurrency:coin_iron")) {
+                helper.fail("suppression must drop only the side chains, found "
+                        + describe(kept));
+                return;
+            }
+
+            ServerConfig.SUPPRESS_CHOCOLATE_DROPS.set(false);
+            ServerConfig.SUPPRESS_ANTIQUE_DROPS.set(false);
+            List<ItemStack> stock = CoinDropRewrite.rewrite(
+                    List.of(chocolate, antique, main),
+                    "minecraft:overworld", false);
+            if (stock.size() != 3) {
+                helper.fail("with both switches off every stack passes, found "
+                        + describe(stock));
+                return;
+            }
+            helper.succeed();
+        } finally {
+            ServerConfig.SUPPRESS_CHOCOLATE_DROPS.set(false);
+            ServerConfig.SUPPRESS_ANTIQUE_DROPS.set(false);
+            ServerConfig.ZENI_DROPS.set(true);
+        }
+    }
+
+    private static ItemStack stack(String id) {
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    private static boolean is(ItemStack stack, String id) {
+        return id.equals(BuiltInRegistries.ITEM.getKey(stack.getItem())
+                .toString());
+    }
+
 }

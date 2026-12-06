@@ -201,6 +201,18 @@ ruling):
   trading entity's own dimension). Off = Lightman's conversion keys are
   left untouched, admin edits included.
 
+Side-chain drop suppression (issue #39, both default **off** - the family
+rule: the toggle only ever removes stock behaviour when flipped):
+
+- `suppressChocolateDrops` - chocolate coins never drop: this mod's kill
+  funnel drops no chocolate stack, and Lightman's event loot replacement
+  is disabled in his config, so the seasonal events stop paying chocolate
+  into entity and chest loot. Off = Lightman's seasonal behaviour is
+  stock.
+- `suppressAntiqueDrops` - ancient coins never drop from the funnel. A
+  pack-wide scan found antique in no loot table at all (its sources are
+  seasonal rewards), so the funnel is the whole surface. Off = stock.
+
 - `dropStatScaling` (default **on**) - a kill's coins scale with the
   dying mob's power: DragonMineZ battle power for mobs its systems
   manage, vanilla health and attack otherwise. A 100-power (or 20-health)

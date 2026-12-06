@@ -48,6 +48,55 @@ public final class CoinDropRewrite {
     }
 
     /**
+     * Drops the suppressed side chains from one roll (issue #39,
+     * workstream 3b): with a suppression switch on, every chocolate stack
+     * (or antique stack) leaves the list before any other rule runs - the
+     * funnel is the whole mob-drop surface, since a pack-wide scan found
+     * antique in no loot table and chocolate enters loot only through
+     * Lightman's event replacement, which the config patch stands down.
+     * Both switches off returns the original list untouched.
+     *
+     * @param drops     the rolls about to be rewritten
+     * @param chocolate whether chocolate coins are suppressed
+     * @param antique   whether ancient coins are suppressed
+     * @return the filtered stacks, or the original list when unchanged
+     */
+    static List<ItemStack> suppress(List<ItemStack> drops, boolean chocolate,
+            boolean antique) {
+        if (!chocolate && !antique) {
+            return drops;
+        }
+        List<ItemStack> result = null;
+        for (int index = 0; index < drops.size(); index++) {
+            ItemStack stack = drops.get(index);
+            boolean gone = (chocolate && isChocolate(stack))
+                    || (antique && isAntique(stack));
+            if (gone) {
+                if (result == null) {
+                    result = new ArrayList<>(drops.subList(0, index));
+                }
+                continue;
+            }
+            if (result != null) {
+                result.add(stack);
+            }
+        }
+        return result != null ? result : drops;
+    }
+
+    /** Whether one stack is Lightman's chocolate coin of any tier. */
+    private static boolean isChocolate(ItemStack stack) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return id.getNamespace().equals("lightmanscurrency")
+                && id.getPath().startsWith("coin_chocolate_");
+    }
+
+    /** Whether one stack is Lightman's ancient money. */
+    private static boolean isAntique(ItemStack stack) {
+        return stack.getItem() instanceof AncientCoinItem;
+    }
+
+    /**
      * Rewrites one death's rolled drops on the dying entity's dimension,
      * scaled by the entity's stats (issue #17).
      *
@@ -90,6 +139,8 @@ public final class CoinDropRewrite {
      */
     public static List<ItemStack> rewrite(List<ItemStack> drops, String dimensionId,
             boolean frieza, double multiplier) {
+        drops = suppress(drops, ServerConfig.suppressChocolateDrops(),
+                ServerConfig.suppressAntiqueDrops());
         if (!ServerConfig.zeniEnabled()) {
             // Issue #16: with the bridge off nothing re-denominates.
             return drops;

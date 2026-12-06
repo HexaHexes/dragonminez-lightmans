@@ -55,15 +55,20 @@ public final class LightmansConfigPatch {
      * The desired value of every key this patch owns, in file order, for
      * the current toggle stance: the six loot tier items always (Zeni ids
      * when drops pay this mod's coins, Lightman's stock ids when they pay
-     * his), and the three trader flags only while {@code zeniTrades} is on
+     * his), the three trader flags only while {@code zeniTrades} is on
      * (stood down for this mod's bridge; off leaves Lightman's file - and
-     * any admin edit in it - untouched).
+     * any admin edit in it - untouched), and the event loot replacement
+     * only while {@code suppressChocolateDrops} is on (the seasonal
+     * events stop substituting chocolate into entity and chest loot; off
+     * leaves Lightman's file untouched).
      *
-     * @param zeniDrops  the drops switch (default on)
-     * @param zeniTrades the trades switch (default on)
+     * @param zeniDrops        the drops switch (default on)
+     * @param zeniTrades       the trades switch (default on)
+     * @param suppressChocolate the chocolate suppression switch (default off)
      * @return key -&gt; value, in the order they are applied
      */
-    static Map<String, String> stance(boolean zeniDrops, boolean zeniTrades) {
+    static Map<String, String> stance(boolean zeniDrops, boolean zeniTrades,
+            boolean suppressChocolate) {
         Map<String, String> desired = new LinkedHashMap<>();
         for (int tier = 0; tier < STOCK_TIERS.length; tier++) {
             String value = zeniDrops
@@ -76,6 +81,9 @@ public final class LightmansConfigPatch {
             for (String flag : VANILLA_FLAGS) {
                 desired.put(flag, "false");
             }
+        }
+        if (suppressChocolate) {
+            desired.put("lootReplacements", "false");
         }
         return desired;
     }
@@ -146,7 +154,8 @@ public final class LightmansConfigPatch {
         try {
             List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
             List<String> patched = patchLines(lines,
-                    stance(ServerConfig.zeniDrops(), ServerConfig.zeniTrades()));
+                    stance(ServerConfig.zeniDrops(), ServerConfig.zeniTrades(),
+                            ServerConfig.suppressChocolateDrops()));
             if (patched == lines) {
                 return;
             }

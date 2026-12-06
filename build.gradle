@@ -242,7 +242,7 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
         delete 'run/config/lightmanscurrency-common.txt'
     }
 
-    def expectedTests = 22
+    def expectedTests = 23
     doLast {
         def log = file('run/logs/latest.log')
         if (!log.exists()) {
