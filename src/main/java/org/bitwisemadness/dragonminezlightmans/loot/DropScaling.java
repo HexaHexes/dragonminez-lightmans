@@ -10,10 +10,15 @@ package org.bitwisemadness.dragonminezlightmans.loot;
  * drivers, the baseline and the clamps without a game runtime;
  * {@link CoinDropRewrite} reads the entity and applies the result.
  *
- * <p>The battle-power baseline is 100, the series' peak-human scale: a
- * 100-power mob drops exactly what it rolls today, a 1,000-power elite
- * rolls four times over (the default cap), a 25-power weakling a quarter
- * (the default floor).</p>
+ * <p>The battle-power driver is logarithmic (user ruling): the pack runs
+ * lore-accurate power with transformation multipliers, so a linear
+ * power/100 curve would pin the cap the moment a mob transforms. Instead
+ * the curve is x1.0 at the 100 peak-human baseline and gains one step
+ * per decade beyond it - a Super Saiyan's x50 reads as roughly +1.7
+ * steps, and lore-scale millions stay inside the clamp band instead of
+ * collapsing every strong mob onto the ceiling. The embedded datapack
+ * (issue #33) tunes the baseline and band for the pack's own power
+ * numbers.</p>
  */
 public final class DropScaling {
 
@@ -36,16 +41,17 @@ public final class DropScaling {
     }
 
     /**
-     * The multiplier for a DMZ-managed mob from its battle power.
+     * The multiplier for a DMZ-managed mob from its battle power: x1.0 at
+     * the peak-human baseline, one step per tenfold beyond it, clamped.
      *
-     * @param battlePower the mob's calculated battle power (>= 0)
+     * @param battlePower the mob's calculated battle power (&gt;= 0)
      * @param min         the configured floor
      * @param max         the configured ceiling
-     * @return power / 100, clamped into [min, max]
+     * @return 1 + log10(power / 100), clamped into [min, max]
      */
     public static double fromBattlePower(long battlePower, double min, double max) {
         double power = Math.max(0.0D, battlePower);
-        return clamp(power / BATTLE_POWER_BASELINE, min, max);
+        return clamp(1.0D + Math.log10(power / BATTLE_POWER_BASELINE), min, max);
     }
 
     /**
@@ -53,8 +59,8 @@ public final class DropScaling {
      * attack-assisted, both against the x1.0 references (20 health, 2
      * attack - a plain zombie).
      *
-     * @param maxHealth the mob's current max health (> 0)
-     * @param attack    the mob's attack damage (>= 0)
+     * @param maxHealth the mob's current max health (&gt; 0)
+     * @param attack    the mob's attack damage (&gt;= 0)
      * @param min       the configured floor
      * @param max       the configured ceiling
      * @return the weighted ratio, clamped into [min, max]

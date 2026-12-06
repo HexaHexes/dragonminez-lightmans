@@ -1,14 +1,17 @@
 package org.bitwisemadness.dragonminezlightmans.loot;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the drop scaling curve (issue #17): battle power against the
- * peak-human baseline of 100, vanilla stats weighted health over attack
- * against a plain zombie (20 health, 2 attack), and the config clamps
- * holding both drivers inside the configured band.
+ * Pins the drop scaling curve (issue #17): the logarithmic battle-power
+ * driver against the peak-human baseline of 100 (so transformations and
+ * lore millions stay distinguishable instead of pinning the cap), the
+ * vanilla driver weighted health over attack against a plain zombie
+ * (20 health, 2 attack), and the config clamps holding both inside the
+ * configured band.
  */
 class DropScalingTest {
 
@@ -17,14 +20,18 @@ class DropScalingTest {
     private static final double EPSILON = 1.0E-9;
 
     @Test
-    void battlePowerScalesFromTheHundredBaseline() {
+    void battlePowerStepsPerDecadeFromTheHundredBaseline() {
         assertEquals(1.0D, DropScaling.fromBattlePower(100, MIN, MAX), EPSILON);
-        assertEquals(0.25D, DropScaling.fromBattlePower(25, MIN, MAX), EPSILON);
-        assertEquals(2.0D, DropScaling.fromBattlePower(200, MIN, MAX), EPSILON);
-        // Clamped at both ends.
-        assertEquals(MAX, DropScaling.fromBattlePower(1_000, MIN, MAX), EPSILON);
+        assertEquals(2.0D, DropScaling.fromBattlePower(1_000, MIN, MAX), EPSILON);
+        assertEquals(3.0D, DropScaling.fromBattlePower(10_000, MIN, MAX), EPSILON);
+        // Lore-scale power (a transformed fighter at a million) clamps.
+        assertEquals(MAX, DropScaling.fromBattlePower(1_000_000, MIN, MAX), EPSILON);
+        assertEquals(MAX, DropScaling.fromBattlePower(1_000_000_000L, MIN, MAX), EPSILON);
+        // A weak mob still drops less than stock, floored at the config min.
+        double weak = DropScaling.fromBattlePower(25, MIN, MAX);
+        assertEquals(1.0D + Math.log10(0.25D), weak, EPSILON);
+        assertTrue(weak < 1.0D, "a weak mob must drop below stock");
         assertEquals(MIN, DropScaling.fromBattlePower(0, MIN, MAX), EPSILON);
-        assertEquals(0.0D, DropScaling.fromBattlePower(-5, 0.0D, MAX), EPSILON);
     }
 
     @Test

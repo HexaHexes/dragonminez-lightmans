@@ -259,10 +259,9 @@ public final class CoinDropGameTests {
                 ServerConfig.EMERALDS_ENABLED.set(true);
             }
 
-            // issue #17: the stat multiplier scales the rolled worth - a
-            // x2 Namek split pays five iron per ladder instead of the
-            // stock 500-unit roll, and a x2 Zeni-region kill
-            // re-denominates instead of passing through.
+            // issue #17: a x2 Namek split pays five iron per ladder and
+            // a x2 Zeni-region kill re-denominates instead of passing
+            // through - the stat multiplier scales the rolled worth.
             List<String> doubled = List.of(
                     "dragonminez_lightmans:dokuro_iron:5",
                     "dragonminez_lightmans:pol_iron:5");
