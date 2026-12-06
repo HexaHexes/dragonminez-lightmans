@@ -90,4 +90,21 @@ class CoinMapTest {
         assertTrue(CoinMap.plansForWorth(0L, "main", 2).isEmpty());
         assertTrue(CoinMap.plansForWorth(-5L, "pol", 1).isEmpty());
     }
+
+    @Test
+    void resultsDenominateToTheNearestSingleStack() {
+        // The diamond override at the sell spread (25,000 x 500/800 =
+        // 15,625) rounds to the closest expressible figure - two gold,
+        // not a cliff down to one.
+        assertEquals(List.of(new CoinMap.Plan("lightmanscurrency:coin_gold", 2)),
+                CoinMap.plansForResult(15_625L, "main"));
+        // Exact tiers stay exact.
+        assertEquals(List.of(new CoinMap.Plan("lightmanscurrency:coin_iron", 15)),
+                CoinMap.plansForResult(1_500L, "main"));
+        // Wool at the sell spread (100 x 18 x 500/800 = 1,125) lands on
+        // the nearest iron, never above the figure.
+        assertEquals(List.of(new CoinMap.Plan("lightmanscurrency:coin_iron", 11)),
+                CoinMap.plansForResult(1_125L, "main"));
+        assertTrue(CoinMap.plansForResult(0L, "main").isEmpty());
+    }
 }

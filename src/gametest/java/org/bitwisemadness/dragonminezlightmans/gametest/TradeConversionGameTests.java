@@ -115,8 +115,11 @@ public final class TradeConversionGameTests {
 
             ItemStack tagged = new ItemStack(Items.EMERALD, 3);
             tagged.getOrCreateTag().putString("conversion_test", "kept");
+            // Plain unpriced result: the matrix asserts dimensions, toggles,
+            // NBT and state - issue #28 prices the goods, so a diamond here
+            // would drag the 25,000 override into every expectation.
             MerchantOffer source = new MerchantOffer(tagged, ItemStack.EMPTY,
-                    new ItemStack(Items.DIAMOND), 2, 5, 3, 0.05F, 1);
+                    new ItemStack(Items.IRON_INGOT), 2, 5, 3, 0.05F, 1);
             source.setSpecialPriceDiff(7);
 
             MerchantOffer dokuro = CoinMap.convert(source, dimension("dragonminez", "namek"));
@@ -126,7 +129,7 @@ public final class TradeConversionGameTests {
                 helper.fail("NBT was dropped in conversion");
                 return;
             }
-            if (dokuro.getResult().getItem() != Items.DIAMOND
+            if (dokuro.getResult().getItem() != Items.IRON_INGOT
                     || dokuro.getUses() != 2 || dokuro.getMaxUses() != 5
                     || dokuro.getXp() != 3 || dokuro.getDemand() != 1
                     || dokuro.getSpecialPriceDiff() != 7) {
@@ -145,13 +148,35 @@ public final class TradeConversionGameTests {
             // so the split spends both free cost slots - gold then iron.
             MerchantOffer blockSource = new MerchantOffer(
                     new ItemStack(Items.EMERALD_BLOCK, 2), ItemStack.EMPTY,
-                    new ItemStack(Items.DIAMOND), 1, 5, 3, 0.05F, 0);
+                    new ItemStack(Items.IRON_INGOT), 1, 5, 3, 0.05F, 0);
             MerchantOffer blockDokuro = CoinMap.convert(blockSource,
                     dimension("dragonminez", "namek"));
             expectCoin(helper, blockDokuro.getBaseCostA(),
                     "dragonminez_lightmans:dokuro_gold", 1);
             expectCoin(helper, blockDokuro.getCostB(),
                     "dragonminez_lightmans:dokuro_iron", 44);
+
+            // issue #28: the yen table prices the goods, not the emeralds.
+            // 8 sand at the override (25 each) = 200 -> two iron.
+            MerchantOffer sandTrade = new MerchantOffer(
+                    new ItemStack(Items.EMERALD, 1), ItemStack.EMPTY,
+                    new ItemStack(Items.SAND, 8), 2, 5, 3, 0.05F, 0);
+            expectCoin(helper, CoinMap.convert(sandTrade, Level.OVERWORLD)
+                    .getBaseCostA(), "lightmanscurrency:coin_iron", 2);
+            // Selling a diamond pays 25,000 x 500/800 = 15,625, rounded
+            // to the nearest expressible figure: two gold.
+            MerchantOffer diamondSell = new MerchantOffer(
+                    new ItemStack(Items.DIAMOND, 1), ItemStack.EMPTY,
+                    new ItemStack(Items.EMERALD, 1), 2, 5, 3, 0.05F, 0);
+            expectCoin(helper, CoinMap.convert(diamondSell, Level.OVERWORLD)
+                    .getResult(), "lightmanscurrency:coin_gold", 2);
+            // A dynamic price (explorer map, destination rolled) keeps the
+            // plain emerald rate: 1 emerald -> 8 iron.
+            MerchantOffer mapTrade = new MerchantOffer(
+                    new ItemStack(Items.EMERALD, 1), ItemStack.EMPTY,
+                    new ItemStack(Items.FILLED_MAP, 1), 2, 5, 3, 0.05F, 0);
+            expectCoin(helper, CoinMap.convert(mapTrade, Level.OVERWORLD)
+                    .getBaseCostA(), "lightmanscurrency:coin_iron", 8);
 
             ServerConfig.DOKURO_ENABLED.set(false);
             MerchantOffer zenified = CoinMap.convert(blockSource,
