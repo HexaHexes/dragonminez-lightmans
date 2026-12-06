@@ -4,6 +4,7 @@ import io.github.lightman314.lightmanscurrency.api.money.coins.data.ChainData;
 import io.github.lightman314.lightmanscurrency.api.money.value.builtin.CoinValue;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChainSpec;
 import org.bitwisemadness.dragonminezlightmans.display.MoneyDisplay;
 import org.bitwisemadness.dragonminezlightmans.display.ZeniNamingState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,19 +13,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Chain money totals render as Zeni (issue #2): every formatted chain value
- * funnels through {@code ChainData.formatValue} - {@code CoinValue.getText}
- * is the only caller - so this one injection covers wallets, terminals,
- * trade prices and every other LC total, per chain id.
+ * This mod's chain money totals render with the pack's names (issues #2,
+ * #16 and #39): every formatted chain value funnels through
+ * {@code ChainData.formatValue} - {@code CoinValue.getText} is the only
+ * caller - so one injection covers wallets, terminals, trade prices and
+ * every other total, per chain id.
  *
- * <p>The recorded fallback became the implementation: Lightman's display
- * data lives behind final fields on an already-loaded {@link ChainData},
- * so the API cannot swap a stock chain's display in place, while this hook
- * replaces only the return value - with the chain's flag off (issue #16
- * gives every chain its own) it returns nothing
- * and Lightman's stock formatting runs untouched, byte for byte. The
- * name lookup returns null for chains this mod does not format (unknown
- * or event-only chains), which is the deliberate no-op.</p>
+ * <p>Narrowed by the issue #39 ruling: the hook formats <em>this mod's
+ * chains only</em> (Zeni, Dokuro and Pol - {@link CurrencyChainSpec}),
+ * so Lightman's own chains - main, chocolate and the rest - fall through
+ * to his stock composition byte for byte, and only our chains carry pack
+ * names. With a chain's naming flag off (issue #16 gives every chain its
+ * own) it also returns nothing and Lightman's stock formatting runs
+ * untouched. The name lookup returns null for chains this mod does not
+ * format, which is the deliberate no-op.</p>
  *
  * <p>{@code remap = false}: {@code formatValue} is Lightman's own method,
  * absent from the MC mappings; every class in the descriptor keeps its
@@ -40,6 +42,9 @@ public abstract class ChainDisplayMixin {
     private void dragonminezLightmans$formatZeni(CoinValue value, MutableComponent original,
             CallbackInfoReturnable<MutableComponent> cir) {
         ChainData self = (ChainData) (Object) this;
+        if (!CurrencyChainSpec.CHAINS.contains(self.chain)) {
+            return;
+        }
         if (!ZeniNamingState.enabledFor(self.chain)) {
             return;
         }
