@@ -37,11 +37,14 @@ public final class ZeniNamingState {
     /**
      * Whether one chain's naming is on right now. Chain ids match
      * {@code MoneyDisplay.nameForChain}, plus the {@code antique} sentinel
-     * the antique display mixin and {@code RenameTable} use for Lightman's
-     * ancient money (which is not a chain).
+     * kept as a login-payload bit for Lightman's ancient money (which is
+     * not a chain - issue #39 left it rendering stock).
      *
      * @param chainId the chain to check ({@code main}, {@code chocolate_coins},
-     *                {@code dokuro}, {@code pol}, {@code emeralds}, {@code antique})
+     *                {@code dokuro}, {@code pol}, {@code emeralds}, {@code antique}
+     *                - the latter two kept as sentinels for the login
+     *                payload's bit layout even though issue #39 left those
+     *                chains rendering stock)
      * @return true when this chain's totals and coin names render as the pack names
      */
     public static boolean enabledFor(String chainId) {

@@ -11,24 +11,24 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Coin items read as the pack's currencies while their chain's naming
- * flag is on (issues #2 and #16): {@code Item.getName} is the tail every
- * hover name flows through - inventory, tooltips, trade slots and drops -
- * so one gated hook
- * covers all of them. The stock id comes from
- * {@code Item.getDescriptionId(stack)}, which already resolves the antique
- * ladder's per-type ids (nine netherite sub-variants collapse to one), and
- * {@link RenameTable} decides the rest: anything unlisted, and everything
- * whose chain flag is off, falls through to Lightman's stock name.
+ * Lightman's storage forms read as the pack's wording (issue #39,
+ * workstream 4): the coinpile and block-of-coins items take this mod's
+ * "Block of Copper Zeni" / "Copper Zeni Pile" names while the
+ * {@code zeniNaming} switch is on. This is the blocks-only rename path
+ * the issue sanctions - a cross-mod lang override is not deterministic in
+ * the pack's load order, so the visible base name resolves by id through
+ * {@link RenameTable} instead of by pack priority. {@code Item.getName}
+ * is the tail every hover, tooltip and placed name flows through, so one
+ * gated hook covers them all; anything the table does not list - every
+ * Lightman coin, per the ruling that his coins read stock - keeps its
+ * stock name.
  *
- * <p>Client array only - item names resolve client-side. A client without
- * this mod never runs the hook and shows stock names while totals stay
- * correct (server-authored text); the pack ships the mod to everyone.
- * Vanilla target, so the refmap carries {@code getName} and
- * {@code getDescriptionId} to SRG for production.</p>
+ * <p>Client array only - names resolve client-side. Vanilla target, so
+ * the refmap carries {@code getName} and {@code getDescriptionId} to SRG
+ * for production.</p>
  */
 @Mixin(Item.class)
-public abstract class CoinRenameMixin {
+public abstract class BlockRenameMixin {
 
     @Inject(method = "getName(Lnet/minecraft/world/item/ItemStack;)"
             + "Lnet/minecraft/network/chat/Component;",

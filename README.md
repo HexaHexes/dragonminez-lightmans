@@ -29,23 +29,19 @@ Overworld, the Nether, the End, Future Earth and every other dimension pay
 in Zeni. The same rule decides which coins a kill drops in each region.
 
 **Your money reads as Zeni.** Balances show up as Zeni totals with the
-currency name after the amount: the standard coin ladder prints as
-24,000,000 Zeni, chocolate coins as 1,250 Chocolate, and antique coins as
-300 Antique - Lightman's antique coins are a third Zeni ladder of their
-own. Dokuro and Pol have no official currency symbol, so rather than
-inventing one the pack spells every name out the same way, and
-Lightman's emerald ladder reads 24,000,000 Emeralds instead of its
-stock E. One copper coin is worth one Zeni, and every step up the ladder
-is worth a hundred of the step below - iron 100, gold 10,000, all the way
-to netherite at 10,000,000,000 - with Lightman's coin list re-pinned to
-match on every server start. Totals group their thousands the way the
-series prints them - 24,000,000 Zeni - whatever locale the server and
-the client run. The coins themselves are renamed
-to match - Copper Zeni, Copper Chocolate, Antique Copper Zeni and the
-rest of the ladder - and the whole display is on by default behind a
-single server switch that puts Lightman's Currency's own display and
-stock coin names back, untouched. Dokuro and Pol coins keep their own
-names either way; only Lightman's coins are ever renamed.
+currency name after the amount: this pack's Zeni ladder prints as
+24,000,000 Zeni, Dokuro as 300 Dokuro and Pol as 45,000 Pol, and the
+totals group their thousands the way the series prints them - 24,000,000
+Zeni - whatever locale the server and the client run. One copper coin is
+worth one Zeni, and every step up the ladder is worth a hundred of the
+step below - iron 100, gold 10,000, all the way to netherite at
+10,000,000,000 - with Lightman's coin list re-pinned to match on every
+server start. Lightman's own coins read stock (his chain is legacy money:
+still depositable, still re-pinned, never renamed), while his storage
+forms take the pack's wording - "Block of Copper Zeni" and "Copper Zeni
+Pile" - and this pack's coins and storage carry their names natively.
+The naming is on by default behind `zeniNaming`, `dokuroNaming` and
+`polNaming`.
 
 **Only humanoid monsters drop coins.** By default the coin drops are
 restricted to a humanoid roster: vanilla's zombies, skeletons, spiders and
@@ -146,17 +142,17 @@ Payment:
   into the region's ladder, worth preserved - Lightman's own sources are
   never touched.
 
-Display (each default **on**, each covering one chain only):
+Display (each default **on**):
 
-- `zeniNaming` - Zeni totals (24,000,000 Zeni) and the standard coin
-  names (Copper Zeni and friends).
-- `chocolateNaming` - Chocolate totals (1,250 Chocolate) and Copper
-  Chocolate and friends.
-- `antiqueNaming` - Antique totals (300 Antique) and Antique Copper Zeni
-  and friends.
-- `dokuroNaming`, `polNaming`, `emeraldsNaming` - the totals names 300
-  Dokuro, 45,000 Pol and 24,000,000 Emeralds (Dokuro and Pol coins keep
-  their own lang names either way).
+- `zeniNaming` - this pack's Zeni totals (24,000,000 Zeni) and
+  Lightman's storage-form wording (Block of Copper Zeni, Copper Zeni
+  Pile).
+- `dokuroNaming`, `polNaming` - the totals names 300 Dokuro and 45,000
+  Pol (Dokuro and Pol coins keep their own lang names either way).
+- `chocolateNaming`, `antiqueNaming`, `emeraldsNaming` - inert since
+  issue #39: Lightman's chocolate, antique and emerald chains render his
+  stock display now, so there is nothing left for these to rename. The
+  keys stay in the config for compatibility.
 
 `humanoidDropsOnly` (default **on**) - only humanoid monsters drop coins,
 across DragonMine Z, DMZ Sparking and vanilla mobs alike. Turn it off and

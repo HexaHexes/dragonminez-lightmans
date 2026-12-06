@@ -294,15 +294,14 @@ class StorageFormsTest {
                         + tier;
                 String blockKey = "block." + NS + "." + chain + "_coinblock_"
                         + tier;
-                assertEquals(tierName + " " + chainName + " Coinpile",
+                assertEquals(tierName + " " + chainName + " Pile",
                         lang.get(pileKey).getAsString());
-                assertEquals(tierName + " " + chainName + " Coinpiles",
+                assertEquals(tierName + " " + chainName + " Piles",
                         lang.get(pileKey + ".plural").getAsString());
-                assertEquals("Block of " + tierName + " " + chainName
-                        + " Coins", lang.get(blockKey).getAsString());
-                assertEquals("Blocks of " + tierName + " " + chainName
-                        + " Coins", lang.get(blockKey + ".plural")
-                        .getAsString());
+                assertEquals("Block of " + tierName + " " + chainName,
+                        lang.get(blockKey).getAsString());
+                assertEquals("Blocks of " + tierName + " " + chainName,
+                        lang.get(blockKey + ".plural").getAsString());
             }
         }
     }
