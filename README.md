@@ -14,9 +14,13 @@ you take them down.
 Sparking trade that costs or pays emeralds now costs and pays Lightman's
 Currency coins at a merchant's spread - 800 Zeni per emerald when you buy,
 500 when you sell - paid out in mixed denominations (an emerald block is
-nine emeralds' worth), on both what you hand over and what you receive -
-in whichever currency the merchant's region uses, described below. Anything
-a trade asks for in other items is left exactly as it was.
+nine emeralds' worth). Prices follow the Japanese yen, the zeni's
+real-world basis: where the pack's yen table prices an item (a diamond at
+25,000, a ship kit at 51,200) that figure decides the trade, and the
+emerald count decides it everywhere else - on both what you hand over and
+what you receive - in whichever currency the merchant's region uses,
+described below. Anything a trade asks for in other items is left exactly
+as it was.
 
 **Which currency follows where.** The ladder is decided by where the merchant
 stands: Namek, New Namek and the Demon Realm pay in Dokuro; Vegeta, New
