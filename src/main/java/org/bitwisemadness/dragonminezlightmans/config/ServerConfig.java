@@ -1,5 +1,6 @@
 package org.bitwisemadness.dragonminezlightmans.config;
 
+import java.util.List;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
@@ -70,6 +71,12 @@ public final class ServerConfig {
 
     /** Server key: the scaling multiplier ceiling (default 4.0). */
     public static final String DROP_SCALING_MAX_KEY = "dropScalingMax";
+
+    /** Server key: per-tournament purses as {@code id=amount} entries. */
+    public static final String TOURNAMENT_PURSES_KEY = "tournamentPurses";
+
+    /** Server key: purse per difficulty star for tournaments without an entry (default 1,000,000). */
+    public static final String TOURNAMENT_PURSE_PER_STAR_KEY = "tournamentPursePerStar";
 
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
@@ -214,6 +221,26 @@ public final class ServerConfig {
                             + "elite never drops more than this multiple of its roll.")
                     .defineInRange(DROP_SCALING_MAX_KEY, 4.0D, 1.0D, 64.0D);
 
+    /** Per-tournament purses - the champion's payout, paid in the venue's currency. */
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TOURNAMENT_PURSES =
+            SERVER.comment("Tournament purses as 'id=amount' entries: the zeni amount a "
+                            + "champion wins (issue #18), paid in the venue dimension's "
+                            + "currency. A tournament id without an entry falls back to "
+                            + "its difficulty stars x tournamentPursePerStar.")
+                    .defineList(TOURNAMENT_PURSES_KEY,
+                            () -> List.of("baba=1000000", "budokai=10000000",
+                                    "cell=5000000", "otherworld=25000000",
+                                    "TENKAICHI=10000000", "TOURNAMENT_OF_POWER=10000000"),
+                            entry -> entry instanceof String text && text.contains("="));
+
+    /** Purse per star for unknown tournaments (default 1,000,000). */
+    public static final ForgeConfigSpec.LongValue TOURNAMENT_PURSE_PER_STAR =
+            SERVER.comment("The purse for a tournament with no explicit entry, per "
+                            + "difficulty star: a 1-star tournament pays this much, a "
+                            + "5-star tournament five times it.")
+                    .defineInRange(TOURNAMENT_PURSE_PER_STAR_KEY, 1_000_000L, 0L,
+                            Long.MAX_VALUE);
+
     /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
     public static final ForgeConfigSpec SPEC = SERVER.build();
 
@@ -298,5 +325,15 @@ public final class ServerConfig {
     /** The scaling multiplier ceiling right now (live read, default 4.0). */
     public static double dropScalingMax() {
         return DROP_SCALING_MAX.get();
+    }
+
+    /** The configured tournament purses right now (live read, {@code id=amount} entries). */
+    public static List<? extends String> tournamentPurses() {
+        return TOURNAMENT_PURSES.get();
+    }
+
+    /** The purse per difficulty star for unknown tournaments right now (live read, default 1,000,000). */
+    public static long tournamentPursePerStar() {
+        return TOURNAMENT_PURSE_PER_STAR.get();
     }
 }
