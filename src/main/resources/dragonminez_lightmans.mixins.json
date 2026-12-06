@@ -12,10 +12,13 @@
     "DemonTradeMixin",
     "LootDropMixin",
     "NamekTradeMixin",
-    "SparkingTradeMixin"
+    "SparkingTournamentPurseMixin",
+    "SparkingTradeMixin",
+    "TournamentPurseMixin"
   ],
   "client": [
-    "CoinRenameMixin"
+    "CoinRenameMixin",
+    "TournamentPrizeLineMixin"
   ],
   "server": [],
   "injectors": {

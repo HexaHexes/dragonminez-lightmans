@@ -134,6 +134,17 @@ across DragonMine Z, DMZ Sparking and vanilla mobs alike. Turn it off and
 Lightman's Currency's stock drop lists decide who drops coins, with no
 humanoid filter; the region and Frieza coin rules still apply.
 
+Tournaments:
+
+- `tournamentPurses` (default **baba=1000000, budokai=10000000,
+  cell=5000000, otherworld=25000000**) - what a tournament champion
+  wins, as `id=amount` entries. The purse is paid in the venue's own
+  currency - the World Tournament ring pays Zeni, a Namek arena would pay
+  Dokuro - and shows on the tournament's bracket screen as a
+  `Prize: ...` line. Any tournament without an entry pays its
+  difficulty stars times `tournamentPursePerStar` (default
+  **1,000,000**), so a future tournament is never left empty-handed.
+
 - `dropStatScaling` (default **on**) - a kill's coins scale with the
   dying mob's power: DragonMineZ battle power for mobs its systems
   manage, vanilla health and attack otherwise. A 100-power (or 20-health)
