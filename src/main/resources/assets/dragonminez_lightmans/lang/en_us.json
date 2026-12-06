@@ -57,5 +57,11 @@
   "dragonminez_lightmans.rename.coin_ancient.diamond": "Antique Diamond Zeni",
   "dragonminez_lightmans.rename.coin_ancient.netherite": "Antique Netherite Zeni",
   "dragonminez_lightmans.rename.coin_ancient.lapis": "Antique Lapis Zeni",
-  "dragonminez_lightmans.rename.coin_ancient.ender_pearl": "Antique Ender Pearl Zeni"
+  "dragonminez_lightmans.rename.coin_ancient.ender_pearl": "Antique Ender Pearl Zeni",
+  "wish.shenron.money.name": "A Mountain of Zeni",
+  "wish.shenron.money.desc": "1,000,000 Zeni, minted as a single emerald coin.",
+  "wish.porunga.money.name": "A King's Ransom",
+  "wish.porunga.money.desc": "300,000 Dokuro, minted as thirty gold coins.",
+  "wish.porunga_daima.money.name": "Demon Realm Payday",
+  "wish.porunga_daima.money.desc": "100,000 Dokuro, minted as ten gold coins."
 }

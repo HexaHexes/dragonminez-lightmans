@@ -1,0 +1,17 @@
+{
+  "dragon": "porunga_daima",
+  "wishes": [
+    {
+      "type": "item_list_wish",
+      "name": "wish.porunga_daima.money.name",
+      "description": "wish.porunga_daima.money.desc",
+      "items": [
+        {
+          "count": 10,
+          "itemId": "dragonminez_lightmans:dokuro_gold",
+          "itemType": "generic_item"
+        }
+      ]
+    }
+  ]
+}
