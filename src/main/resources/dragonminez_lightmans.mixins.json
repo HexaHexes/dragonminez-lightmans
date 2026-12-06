@@ -18,6 +18,7 @@
     "WishMergeMixin"
   ],
   "client": [
+    "CoinPluralMixin",
     "CoinRenameMixin",
     "TournamentPrizeLineMixin"
   ],
