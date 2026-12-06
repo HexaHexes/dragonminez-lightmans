@@ -209,6 +209,15 @@ rule: the toggle only ever removes stock behaviour when flipped):
   pack-wide scan found antique in no loot table at all (its sources are
   seasonal rewards), so the funnel is the whole surface. Off = stock.
 
+Legacy coin migration (issue #39):
+
+- `migrateLegacyCoins` (default **on**) - Lightman's standard coins
+  become this mod's Zeni, tier for tier and worth preserved, in a joining
+  player's inventory and in any container they open (chests, barrels,
+  shulkers, Lightman's own coin chests). Chocolate and antique coins are
+  never touched - they belong to the suppression switches above. Off =
+  legacy coins stay exactly as they are.
+
 - `dropStatScaling` (default **on**) - a kill's coins scale with the
   dying mob's power: DragonMineZ battle power for mobs its systems
   manage, vanilla health and attack otherwise. A 100-power (or 20-health)
