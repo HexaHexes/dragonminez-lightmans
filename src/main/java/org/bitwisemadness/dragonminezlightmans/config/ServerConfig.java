@@ -62,6 +62,15 @@ public final class ServerConfig {
     /** Server key: whether only humanoid monsters drop coins (default on). */
     public static final String HUMANOID_DROPS_ONLY_KEY = "humanoidDropsOnly";
 
+    /** Server key: whether drops scale with mob stats (default on). */
+    public static final String DROP_STAT_SCALING_KEY = "dropStatScaling";
+
+    /** Server key: the scaling multiplier floor (default 0.25). */
+    public static final String DROP_SCALING_MIN_KEY = "dropScalingMin";
+
+    /** Server key: the scaling multiplier ceiling (default 4.0). */
+    public static final String DROP_SCALING_MAX_KEY = "dropScalingMax";
+
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
     // --- payment: which emissions this mod performs at all ---------------
@@ -184,6 +193,27 @@ public final class ServerConfig {
                             + "region and Frieza coin rules still apply.")
                     .define(HUMANOID_DROPS_ONLY_KEY, true);
 
+    /** Whether drops scale with mob stats (default on). */
+    public static final ForgeConfigSpec.BooleanValue DROP_STAT_SCALING =
+            SERVER.comment("Scale a kill's coin drops with the dying mob's power: "
+                            + "DragonMineZ battle power for mobs its systems manage, "
+                            + "vanilla health and attack otherwise - a 100-power or "
+                            + "20-health mob drops exactly what it rolls, stronger mobs "
+                            + "more, weaker less. Off = Lightman's stock roll, untouched.")
+                    .define(DROP_STAT_SCALING_KEY, true);
+
+    /** The scaling multiplier floor (default 0.25). */
+    public static final ForgeConfigSpec.DoubleValue DROP_SCALING_MIN =
+            SERVER.comment("The lowest multiplier a stat-scaled drop can reach - a "
+                            + "weakling never drops less than this fraction of its roll.")
+                    .defineInRange(DROP_SCALING_MIN_KEY, 0.25D, 0.0D, 1.0D);
+
+    /** The scaling multiplier ceiling (default 4.0). */
+    public static final ForgeConfigSpec.DoubleValue DROP_SCALING_MAX =
+            SERVER.comment("The highest multiplier a stat-scaled drop can reach - an "
+                            + "elite never drops more than this multiple of its roll.")
+                    .defineInRange(DROP_SCALING_MAX_KEY, 4.0D, 1.0D, 64.0D);
+
     /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
     public static final ForgeConfigSpec SPEC = SERVER.build();
 
@@ -253,5 +283,20 @@ public final class ServerConfig {
     /** Whether only humanoid monsters drop coins right now (live read, default on). */
     public static boolean humanoidDropsOnly() {
         return HUMANOID_DROPS_ONLY.get();
+    }
+
+    /** Whether drops scale with mob stats right now (live read, default on). */
+    public static boolean dropStatScaling() {
+        return DROP_STAT_SCALING.get();
+    }
+
+    /** The scaling multiplier floor right now (live read, default 0.25). */
+    public static double dropScalingMin() {
+        return DROP_SCALING_MIN.get();
+    }
+
+    /** The scaling multiplier ceiling right now (live read, default 4.0). */
+    public static double dropScalingMax() {
+        return DROP_SCALING_MAX.get();
     }
 }

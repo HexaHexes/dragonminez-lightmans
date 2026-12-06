@@ -134,6 +134,14 @@ across DragonMine Z, DMZ Sparking and vanilla mobs alike. Turn it off and
 Lightman's Currency's stock drop lists decide who drops coins, with no
 humanoid filter; the region and Frieza coin rules still apply.
 
+- `dropStatScaling` (default **on**) - a kill's coins scale with the
+  dying mob's power: DragonMineZ battle power for mobs its systems
+  manage, vanilla health and attack otherwise. A 100-power (or 20-health)
+  mob drops exactly what it rolls; stronger mobs drop up to four times
+  more, weaker ones down to a quarter - both ends tunable with
+  `dropScalingMin` (default **0.25**) and `dropScalingMax` (default
+  **4.0**). Turn it off and Lightman's stock roll stands untouched.
+
 Trading in coins isn't optional - that's what this mod is for - and the
 humanoid roster itself lives in the
 `#dragonminez_lightmans:coin_drop_humanoids` entity tag if a pack wants to
