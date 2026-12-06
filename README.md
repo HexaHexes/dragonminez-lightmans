@@ -80,6 +80,16 @@ in the same hundredfold ladder the pack pays everywhere else. The entries
 merge into DragonMine Z's wish lists on every boot, appended only when
 missing, so restarts and reloads never duplicate them.
 
+**Coins stack into piles and blocks.** Both chains get Lightman's full
+storage ladder: a coinpile of any tier crafts from nine of its coins and
+breaks back into them, and four piles in a square press into a block of
+coins worth thirty-six - the stock ratios, the stock recipes, the stock
+behaviour (piles face the player and sit in water, blocks fall like
+gravel) and Lightman's own textures, so a Pol coinpile reads as the same
+material as a Zeni one, named for its chain. Everything mines with a
+pickaxe, the blocks of coins work as beacon bases, and the gold forms are
+loved by piglins - exactly where Lightman's own storage sits.
+
 **One step for existing worlds.** Lightman's saved drop lists win over this
 mod's roster whenever they were written first, so on a world where
 Lightman's Currency ran before this mod's coin drops existed, open

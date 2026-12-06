@@ -83,11 +83,12 @@ public final class CurrencyChains {
     }
 
     /**
-     * Adds the twelve coins to Lightman's coin creative tab. LC's tab
-     * generator hardcodes its own items, so a foreign mod's coins join
-     * through this event instead - mod-bus and client-only, which is why
-     * it is wired from the entry point rather than the class annotation
-     * above (that one subscribes on the Forge bus).
+     * Adds the twelve coins and the twenty-four storage forms to Lightman's
+     * coin creative tab. LC's tab generator hardcodes its own items, so a
+     * foreign mod's items join through this event instead - mod-bus and
+     * client-only, which is why it is wired from the entry point rather
+     * than the class annotation above (that one subscribes on the Forge
+     * bus).
      *
      * @param event the tab being populated
      */
@@ -99,6 +100,9 @@ public final class CurrencyChains {
             for (Supplier<Item> coin : ModItems.coinsFor(chain)) {
                 event.accept(coin);
             }
+        }
+        for (Supplier<Item> storage : ModItems.storageItems()) {
+            event.accept(storage);
         }
     }
 

@@ -36,6 +36,7 @@ public final class DragonMineZLightmans {
     public DragonMineZLightmans() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modBus);
+    ModBlocks.BLOCKS.register(modBus);
         // The chain load hooks subscribe themselves on the Forge bus; the
         // coin creative tab event is mod-bus and client-only, so it wires
         // here beside the item registry.

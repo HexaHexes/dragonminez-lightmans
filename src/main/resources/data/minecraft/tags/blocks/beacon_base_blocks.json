@@ -1,0 +1,16 @@
+{
+  "values": [
+    "dragonminez_lightmans:pol_coinblock_copper",
+    "dragonminez_lightmans:pol_coinblock_iron",
+    "dragonminez_lightmans:pol_coinblock_gold",
+    "dragonminez_lightmans:pol_coinblock_emerald",
+    "dragonminez_lightmans:pol_coinblock_diamond",
+    "dragonminez_lightmans:pol_coinblock_netherite",
+    "dragonminez_lightmans:dokuro_coinblock_copper",
+    "dragonminez_lightmans:dokuro_coinblock_iron",
+    "dragonminez_lightmans:dokuro_coinblock_gold",
+    "dragonminez_lightmans:dokuro_coinblock_emerald",
+    "dragonminez_lightmans:dokuro_coinblock_diamond",
+    "dragonminez_lightmans:dokuro_coinblock_netherite"
+  ]
+}
