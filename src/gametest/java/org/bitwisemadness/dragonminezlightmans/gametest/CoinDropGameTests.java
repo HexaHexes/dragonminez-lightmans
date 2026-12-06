@@ -258,6 +258,26 @@ public final class CoinDropGameTests {
             } finally {
                 ServerConfig.EMERALDS_ENABLED.set(true);
             }
+
+            // issue #17: a x2 Namek split pays five iron per ladder and
+            // a x2 Zeni-region kill re-denominates instead of passing
+            // through - the stat multiplier scales the rolled worth.
+            List<String> doubled = List.of(
+                    "dragonminez_lightmans:dokuro_iron:5",
+                    "dragonminez_lightmans:pol_iron:5");
+            if (!doubled.equals(describe(CoinDropRewrite.rewrite(
+                    List.of(new ItemStack(ironCoin, 5)),
+                    "dragonminez:namek", true, 2.0D)))) {
+                helper.fail("a x2 multiplier did not scale the Namek split");
+                return;
+            }
+            List<String> scaledZeni = List.of("lightmanscurrency:coin_iron:10");
+            if (!scaledZeni.equals(describe(CoinDropRewrite.rewrite(
+                    List.of(new ItemStack(ironCoin, 5)),
+                    "minecraft:overworld", false, 2.0D)))) {
+                helper.fail("a x2 multiplier did not scale the Zeni-region roll");
+                return;
+            }
             helper.succeed();
         } finally {
             ServerConfig.DOKURO_ENABLED.set(true);
