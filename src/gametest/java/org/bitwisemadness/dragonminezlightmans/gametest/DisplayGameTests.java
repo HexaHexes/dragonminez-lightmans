@@ -65,6 +65,28 @@ public final class DisplayGameTests {
             ZeniNamingState.setEnabled(true);
             expectRendered(helper, CoinValue.fromNumber("main", 24_000_000L),
                     "24,000,000 Zeni");
+
+            // one chain off leaves its siblings named (issue #16)
+            ZeniNamingState.setChain("dokuro", false);
+            String stockDokuro = CoinValue.fromNumber("dokuro", 300L)
+                    .getText().getString();
+            if (stockDokuro.endsWith(" Dokuro")) {
+                helper.fail("dokuroNaming off still renders Dokuro: " + stockDokuro);
+                return;
+            }
+            expectRendered(helper, CoinValue.fromNumber("main", 24_000_000L),
+                    "24,000,000 Zeni");
+            ZeniNamingState.setChain("antique", false);
+            String stockAntiqueOnly = AncientMoneyValue.of(AncientCoinType.COPPER, 300L)
+                    .getText().getString();
+            if (stockAntiqueOnly.endsWith(" Antique")) {
+                helper.fail("antiqueNaming off still renders Antique: "
+                        + stockAntiqueOnly);
+                return;
+            }
+            ZeniNamingState.setChain("dokuro", true);
+            ZeniNamingState.setChain("antique", true);
+            expectRendered(helper, CoinValue.fromNumber("dokuro", 300L), "300 Dokuro");
             helper.succeed();
         } finally {
             ZeniNamingState.setEnabled(true);

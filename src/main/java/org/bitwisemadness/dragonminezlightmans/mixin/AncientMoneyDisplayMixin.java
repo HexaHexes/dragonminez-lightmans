@@ -15,9 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * LC's ancient coins are the third Zeni ladder, but they are not a chain -
  * their total formats through {@code AncientMoneyValue.getText}, the one
  * place the {@code lightmanscurrency.money.ancient_coins.*} text entry is
- * composed. With the flag on the entry is replaced by the grouped core
+ * composed. With the {@code antiqueNaming} flag on (issue #16) the entry
+ * is replaced by the grouped core
  * value and the Antique name; empty values pass through untouched, and
- * with the flag off the whole method falls to Lightman's stock
+ * with that flag off the whole method falls to Lightman's stock
  * composition.
  *
  * <p>{@code remap = false}: {@code getText} is Lightman's own method,
@@ -32,7 +33,7 @@ public abstract class AncientMoneyDisplayMixin {
             at = @At("HEAD"), cancellable = true, remap = false)
     private void dragonminezLightmans$formatAntique(MutableComponent original,
             CallbackInfoReturnable<MutableComponent> cir) {
-        if (!ZeniNamingState.enabled()) {
+        if (!ZeniNamingState.enabledFor("antique")) {
             return;
         }
         AncientMoneyValue self = (AncientMoneyValue) (Object) this;

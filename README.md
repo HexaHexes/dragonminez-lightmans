@@ -86,8 +86,20 @@ with [Configured](https://www.curseforge.com/minecraft/mc-mods/configured)
 installed, the values can be edited in-game from the mod list without
 restarting.
 
-`dragonminez_lightmans-server.toml` holds four switches:
+`dragonminez_lightmans-server.toml` holds the pack's switches. Every
+currency the pack touches has its own pair - a payment switch saying
+whether this mod may emit the chain at all, and a display switch saying
+whether its money reads with the pack's name - and a toggle only ever
+disables this mod's own behaviour: off means stock Lightman's, never a
+change inside Lightman's systems.
 
+Payment:
+
+- `zeniEnabled` (default **on**) - the coin conversion itself: trades
+  convert emeralds to ladder coins and drop coins re-denominate into the
+  region's ladder. Off, the bridge stands down entirely - trades keep
+  their vanilla emeralds and drops pass through exactly as Lightman
+  rolled them.
 - `dokuroEnabled` (default **on**) - Namek, New Namek and the Demon Realm
   pay in Dokuro. Turn it off and those trades and drops pay Zeni instead -
   same coins, same amounts - while the Dokuro chain stays registered, so
@@ -95,16 +107,28 @@ restarting.
 - `polEnabled` (default **on**) - Vegeta, New Vegeta, Frost Origin, Space
   and the Ship Interiors pay in Pol, falling back to Zeni the same way when
   it is off.
-- `zeniNaming` (default **on**) - money is displayed as named totals with
-  the currency after the amount (24,000,000 Zeni, 1,250 Chocolate, 300
-  Emeralds) and Lightman's coins carry their pack names (Copper Zeni
-  and friends). Turn it off and Lightman's Currency's own display and stock
-  coin names come back unchanged; Dokuro and Pol coins always keep their own
-  names.
-- `humanoidDropsOnly` (default **on**) - only humanoid monsters drop coins,
-  across DragonMine Z, DMZ Sparking and vanilla mobs alike. Turn it off and
-  Lightman's Currency's stock drop lists decide who drops coins, with no
-  humanoid filter; the region and Frieza coin rules still apply.
+- `chocolateEnabled`, `antiqueEnabled`, `emeraldsEnabled` (all default
+  **on**) - Lightman's side chains keep their stock behaviour in drops.
+  Turn one off and coins of that chain falling out of a kill re-denominate
+  into the region's ladder, worth preserved - Lightman's own sources are
+  never touched.
+
+Display (each default **on**, each covering one chain only):
+
+- `zeniNaming` - Zeni totals (24,000,000 Zeni) and the standard coin
+  names (Copper Zeni and friends).
+- `chocolateNaming` - Chocolate totals (1,250 Chocolate) and Copper
+  Chocolate and friends.
+- `antiqueNaming` - Antique totals (300 Antique) and Antique Copper Zeni
+  and friends.
+- `dokuroNaming`, `polNaming`, `emeraldsNaming` - the totals names 300
+  Dokuro, 45,000 Pol and 24,000,000 Emeralds (Dokuro and Pol coins keep
+  their own lang names either way).
+
+`humanoidDropsOnly` (default **on**) - only humanoid monsters drop coins,
+across DragonMine Z, DMZ Sparking and vanilla mobs alike. Turn it off and
+Lightman's Currency's stock drop lists decide who drops coins, with no
+humanoid filter; the region and Frieza coin rules still apply.
 
 Trading in coins isn't optional - that's what this mod is for - and the
 humanoid roster itself lives in the

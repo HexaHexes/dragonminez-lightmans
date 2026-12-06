@@ -25,6 +25,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -220,6 +221,42 @@ public final class CoinDropGameTests {
             if (CoinDropRewrite.rewrite(plain, "minecraft:overworld", false) != plain) {
                 helper.fail("a Zeni kill rebuilt its drops instead of passing through");
                 return;
+            }
+
+            // issue #16: the bridge stands down entirely when zeniEnabled is off
+            ServerConfig.ZENI_ENABLED.set(false);
+            try {
+                List<ItemStack> held = List.of(new ItemStack(ironCoin, 5));
+                if (CoinDropRewrite.rewrite(held, "dragonminez:namek", true) != held) {
+                    helper.fail("the drop rewrite ran with zeniEnabled off");
+                    return;
+                }
+            } finally {
+                ServerConfig.ZENI_ENABLED.set(true);
+            }
+
+            // issue #16: a disabled side chain re-ladders into the kill's ladders
+            ServerConfig.EMERALDS_ENABLED.set(false);
+            try {
+                List<ItemStack> raw = List.of(new ItemStack(Items.EMERALD, 3));
+                List<String> reladdered = List.of(
+                        "dragonminez_lightmans:dokuro_copper:2",
+                        "dragonminez_lightmans:pol_copper:1");
+                List<ItemStack> converted = CoinDropRewrite.rewrite(
+                        raw, "dragonminez:namek", true);
+                if (!reladdered.equals(describe(converted))) {
+                    helper.fail("expected " + reladdered + " but the emeralds "
+                            + "re-laddered to " + describe(converted));
+                    return;
+                }
+                ServerConfig.EMERALDS_ENABLED.set(true);
+                List<ItemStack> stock = List.of(new ItemStack(Items.EMERALD, 3));
+                if (CoinDropRewrite.rewrite(stock, "dragonminez:namek", true) != stock) {
+                    helper.fail("an enabled emeralds chain was rewritten");
+                    return;
+                }
+            } finally {
+                ServerConfig.EMERALDS_ENABLED.set(true);
             }
             helper.succeed();
         } finally {
