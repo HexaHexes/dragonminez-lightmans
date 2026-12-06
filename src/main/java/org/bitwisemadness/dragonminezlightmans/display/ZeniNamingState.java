@@ -30,6 +30,7 @@ public final class ZeniNamingState {
     private static volatile boolean dokuro = true;
     private static volatile boolean pol = true;
     private static volatile boolean emeralds = true;
+    private static volatile boolean hideBuiltins = true;
 
     private ZeniNamingState() {
     }
@@ -77,6 +78,7 @@ public final class ZeniNamingState {
         dokuro = value;
         pol = value;
         emeralds = value;
+        hideBuiltins = value;
     }
 
     /**
@@ -103,7 +105,18 @@ public final class ZeniNamingState {
     }
 
     /**
-     * Packs the six flags into the login payload's bitmask (issue #16).
+     * Whether Lightman's built-in chains are hidden from the money
+     * surfaces (issue #40) - the ATM exchange pages exclude main and
+     * chocolate so this mod's Zeni is the default currency there.
+     *
+     * @return true when the built-ins are hidden (default on)
+     */
+    public static boolean hideBuiltins() {
+        return hideBuiltins;
+    }
+
+    /**
+     * Packs the flags into the login payload's bitmask (issues #16 and #40).
      *
      * @return the bitmask {@link ZeniNamingState#applyFlags(int)} decodes
      */
@@ -127,6 +140,9 @@ public final class ZeniNamingState {
         if (emeralds) {
             flags |= 32;
         }
+        if (hideBuiltins) {
+            flags |= 64;
+        }
         return flags;
     }
 
@@ -142,6 +158,7 @@ public final class ZeniNamingState {
         dokuro = (flags & 8) != 0;
         pol = (flags & 16) != 0;
         emeralds = (flags & 32) != 0;
+        hideBuiltins = (flags & 64) != 0;
     }
 
     /**
@@ -159,6 +176,7 @@ public final class ZeniNamingState {
             dokuro = ServerConfig.dokuroNaming();
             pol = ServerConfig.polNaming();
             emeralds = ServerConfig.emeraldsNaming();
+            hideBuiltins = ServerConfig.hideBuiltinChains();
         }
     }
 }

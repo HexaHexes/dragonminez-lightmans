@@ -96,6 +96,9 @@ public final class ServerConfig {
     /** Server key: legacy Lightman coins convert to this mod's Zeni (default on, issue #39 workstream 6). */
     public static final String MIGRATE_LEGACY_COINS_KEY = "migrateLegacyCoins";
 
+    /** Server key: Lightman's built-in chains leave the money surfaces (default on, issue #40). */
+    public static final String HIDE_BUILTIN_CHAINS_KEY = "hideBuiltinChains";
+
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
     // --- payment: which emissions this mod performs at all ---------------
@@ -212,6 +215,22 @@ public final class ServerConfig {
                             + "containers they open. Off = legacy coins stay "
                             + "exactly as they are.")
                     .define(MIGRATE_LEGACY_COINS_KEY, true);
+
+    /**
+     * Whether Lightman's built-in chains leave the money surfaces (issue
+     * #40): on, the ATM exchange pages hide main and chocolate so this
+     * mod's Zeni stands as the default currency (with Dokuro and Pol
+     * beside it), while the bank tabs and the wallet's money validity are
+     * untouched - money already held can always come back out. Off, the
+     * surfaces list every chain exactly as Lightman ships them. Owner
+     * ruling: default on.
+     */
+    public static final ForgeConfigSpec.BooleanValue HIDE_BUILTIN_CHAINS =
+            SERVER.comment("Hide Lightman's main and chocolate chains from "
+                            + "the ATM exchange pages so this mod's Zeni is "
+                            + "the default currency there. Off = the "
+                            + "surfaces list every chain as stock.")
+                    .define(HIDE_BUILTIN_CHAINS_KEY, true);
 
     /**
      * Side-chain emission switches (issue #16): on, Lightman's own coins
@@ -401,6 +420,11 @@ public final class ServerConfig {
     /** Whether legacy Lightman coins convert to this mod's Zeni right now (live read, default on). */
     public static boolean migrateLegacyCoins() {
         return MIGRATE_LEGACY_COINS.get();
+    }
+
+    /** Whether Lightman's built-in chains are hidden from the money surfaces right now (live read, default on). */
+    public static boolean hideBuiltinChains() {
+        return HIDE_BUILTIN_CHAINS.get();
     }
 
     /** Whether chocolate coins stay stock in drops right now (live read, default on). */

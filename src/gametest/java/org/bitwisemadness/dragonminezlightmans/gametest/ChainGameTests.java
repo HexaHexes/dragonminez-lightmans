@@ -202,4 +202,29 @@ public final class ChainGameTests {
         }
         return api;
     }
+
+    /** Issue #40: our chains carry ATM exchange pages like Lightman's main chain. */
+    @GameTest(template = "empty")
+    public static void our_chains_have_atm_pages(GameTestHelper helper) {
+        CoinAPI api = requireCoinData(helper);
+        for (String chain : CurrencyChainSpec.CHAINS) {
+            ChainData data = api.ChainData(chain);
+            if (data == null) {
+                helper.fail("chain is not registered: " + chain);
+                return;
+            }
+            if (!data.hasATMData()) {
+                helper.fail("chain has no ATM data: " + chain);
+                return;
+            }
+            int buttons = data.getAtmData().getExchangeButtons().size();
+            if (buttons != 12) {
+                helper.fail(chain + " has " + buttons
+                        + " ATM buttons, expected 12 (all-up, all-down "
+                        + "and five tier pairs)");
+                return;
+            }
+        }
+        helper.succeed();
+    }
 }
