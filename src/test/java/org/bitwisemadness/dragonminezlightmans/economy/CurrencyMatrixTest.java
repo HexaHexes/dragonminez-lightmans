@@ -49,7 +49,7 @@ class CurrencyMatrixTest {
     @Test
     void coinIdsFollowTheLadder() {
         assertEquals("lightmanscurrency:coin_emerald",
-                CurrencyMatrix.coinItemId(CurrencyMatrix.ZENI_CHAIN, "emerald"));
+                CurrencyMatrix.coinItemId(CurrencyMatrix.LC_MAIN_CHAIN, "emerald"));
         assertEquals("dragonminez_lightmans:dokuro_emerald",
                 CurrencyMatrix.coinItemId("dokuro", "emerald"));
         assertEquals("dragonminez_lightmans:pol_copper",
@@ -66,5 +66,25 @@ class CurrencyMatrixTest {
         String chain = CurrencyMatrix.chainFor("dragonminez:namek", false, true);
         assertEquals("lightmanscurrency:coin_emerald",
                 CurrencyMatrix.coinItemId(chain, "emerald"));
+    }
+
+    @Test
+    void ownZeniRoutesZeniOutcomesToOurChain() {
+        assertEquals("zeni",
+                CurrencyMatrix.chainFor("minecraft:overworld", true, true, true));
+        assertEquals("zeni",
+                CurrencyMatrix.chainFor("dragonminez:namek", false, true, true));
+        assertEquals("dokuro",
+                CurrencyMatrix.chainFor("dragonminez:namek", true, true, true));
+        assertEquals("main",
+                CurrencyMatrix.chainFor("minecraft:overworld", true, true, false));
+    }
+
+    @Test
+    void ownZeniCoinIdsAreThisModsItems() {
+        assertEquals("dragonminez_lightmans:zeni_emerald",
+                CurrencyMatrix.coinItemId("zeni", "emerald"));
+        assertEquals("lightmanscurrency:coin_emerald",
+                CurrencyMatrix.coinItemId(CurrencyMatrix.LC_MAIN_CHAIN, "emerald"));
     }
 }

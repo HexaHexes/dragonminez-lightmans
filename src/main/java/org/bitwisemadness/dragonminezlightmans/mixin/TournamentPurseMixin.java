@@ -63,7 +63,8 @@ public abstract class TournamentPurseMixin {
         }
         TournamentPurse.pay(player, amount, level.dimension());
         String chain = CurrencyMatrix.chainFor(level.dimension().location().toString(),
-                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled());
+                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled(),
+                ServerConfig.zeniDrops());
         String name = MoneyDisplay.nameForChain(chain);
         if (name != null) {
             player.sendSystemMessage(Component

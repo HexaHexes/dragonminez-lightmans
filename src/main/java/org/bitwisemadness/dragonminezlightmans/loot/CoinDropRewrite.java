@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
+import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChainSpec;
 import org.bitwisemadness.dragonminezlightmans.economy.CoinMap;
 import org.bitwisemadness.dragonminezlightmans.economy.CurrencyMatrix;
 import org.bitwisemadness.dragonminezlightmans.economy.DropCurrency;
@@ -94,9 +95,11 @@ public final class CoinDropRewrite {
             return drops;
         }
         DropCurrency.Ladders ladders = DropCurrency.laddersFor(dimensionId, frieza,
-                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled());
+                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled(),
+                ServerConfig.zeniDrops());
         boolean zeniOnly = !ladders.isSplit()
-                && CurrencyMatrix.ZENI_CHAIN.equals(ladders.first());
+                && (CurrencyMatrix.LC_MAIN_CHAIN.equals(ladders.first())
+                        || CurrencyChainSpec.ZENI_CHAIN.equals(ladders.first()));
         if (zeniOnly && ServerConfig.chocolateEnabled() && ServerConfig.antiqueEnabled()
                 && ServerConfig.emeraldsEnabled() && multiplier == 1.0D) {
             // Main into main is the identity (and scaling has not moved the
@@ -173,7 +176,8 @@ public final class CoinDropRewrite {
     private static long worthOf(ItemStack stack, DropCurrency.Ladders ladders,
             double multiplier) {
         boolean zeniOnly = !ladders.isSplit()
-                && CurrencyMatrix.ZENI_CHAIN.equals(ladders.first());
+                && (CurrencyMatrix.LC_MAIN_CHAIN.equals(ladders.first())
+                        || CurrencyChainSpec.ZENI_CHAIN.equals(ladders.first()));
         if (stack.getItem() instanceof AncientCoinItem) {
             return ServerConfig.antiqueEnabled() ? -1L : stack.getCount();
         }
@@ -181,7 +185,8 @@ public final class CoinDropRewrite {
         if (chain == null) {
             return -1L;
         }
-        if (CurrencyMatrix.ZENI_CHAIN.equals(chain.chain)) {
+        if (CurrencyMatrix.LC_MAIN_CHAIN.equals(chain.chain)
+                || CurrencyChainSpec.ZENI_CHAIN.equals(chain.chain)) {
             if (zeniOnly && multiplier == 1.0D) {
                 return -1L;
             }

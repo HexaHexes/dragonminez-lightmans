@@ -3,12 +3,13 @@ package org.bitwisemadness.dragonminezlightmans.currency;
 import java.util.List;
 
 /**
- * The pure description of this mod's two Lightman's Currency chains (issue
- * #5): their ids, their coin tiers and the value ladder both climb. Free of
- * Minecraft classes so the unit suite can pin the ladder without a game
- * runtime; {@link CurrencyChains} consumes it when registering the chains.
+ * The pure description of this mod's Lightman's Currency chains (issues
+ * #5 and #39): their ids, their coin tiers and the value ladder all of
+ * them climb. Free of Minecraft classes so the unit suite can pin the
+ * ladder without a game runtime; {@link CurrencyChains} consumes it when
+ * registering the chains.
  *
- * <p>Both ladders mirror Lightman's Currency's standard chain exactly: six
+ * <p>All ladders mirror Lightman's Currency's standard chain exactly: six
  * tiers, each worth a hundred of the tier below (1, 100, 10,000, 1,000,000,
  * 100,000,000, 10,000,000,000). The pack steps every ladder x100 (issue
  * #25) - {@link LadderStepPatcher} re-pins Lightman's own coin list to
@@ -17,14 +18,18 @@ import java.util.List;
  */
 public final class CurrencyChainSpec {
 
+    /** The Zeni chain - this mod's own Overworld currency (issue #39). */
+    public static final String ZENI_CHAIN = "zeni";
+
     /** The Pol chain - the Frieza Army's wage currency. */
     public static final String POL_CHAIN = "pol";
 
     /** The Dokuro chain - the currency of Namek and the Demon Realm. */
     public static final String DOKURO_CHAIN = "dokuro";
 
-    /** Both chains this mod registers, in registration order. */
-    public static final List<String> CHAINS = List.of(POL_CHAIN, DOKURO_CHAIN);
+    /** The chains this mod registers, in registration order. */
+    public static final List<String> CHAINS =
+            List.of(ZENI_CHAIN, POL_CHAIN, DOKURO_CHAIN);
 
     /**
      * The coin tiers, low to high. A coin's item id is its chain id, an

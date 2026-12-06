@@ -50,6 +50,7 @@ public final class TradeConversionGameTests {
     /** Capsule Corp (Overworld) pays Zeni: 3 emeralds at 800 = 24 iron. */
     @GameTest(template = "empty")
     public static void capsule_corp_offer_pays_zeni(GameTestHelper helper) {
+        ServerConfig.ZENI_TRADES.set(false);
         CapsuleCorpMapTrade trade = new CapsuleCorpMapTrade(
                 new ItemStack(Items.EMERALD, 3),
                 ItemStack.EMPTY,
@@ -81,6 +82,7 @@ public final class TradeConversionGameTests {
     /** A spawned Namek trader's offers contain no raw emerald (mixin wiring). */
     @GameTest(template = "empty")
     public static void namek_trader_offers_convert(GameTestHelper helper) {
+        ServerConfig.ZENI_TRADES.set(false);
         ResourceLocation id = new ResourceLocation("dragonminez", "namek_trader");
         EntityType<?> registered = ForgeRegistries.ENTITY_TYPES.getValue(id);
         if (registered == null) {
@@ -109,6 +111,7 @@ public final class TradeConversionGameTests {
     /** The matrix, the toggles, the block rule and NBT, on real offers. */
     @GameTest(template = "empty")
     public static void conversion_matrix_and_toggles(GameTestHelper helper) {
+        ServerConfig.ZENI_TRADES.set(false);
         try {
             ServerConfig.DOKURO_ENABLED.set(true);
             ServerConfig.POL_ENABLED.set(true);

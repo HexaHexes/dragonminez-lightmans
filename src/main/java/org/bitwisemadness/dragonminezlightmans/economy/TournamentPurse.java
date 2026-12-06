@@ -102,7 +102,8 @@ public final class TournamentPurse {
             return;
         }
         String chain = CurrencyMatrix.chainFor(dimension.location().toString(),
-                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled());
+                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled(),
+                ServerConfig.zeniDrops());
         for (CoinMap.Plan plan : DropCurrency.decompose(amount, chain)) {
             net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
                     .getOptional(net.minecraft.resources.ResourceLocation.parse(plan.itemId()))
@@ -128,7 +129,8 @@ public final class TournamentPurse {
             return;
         }
         String chain = CurrencyMatrix.chainFor(dimension.location().toString(),
-                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled());
+                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled(),
+                ServerConfig.zeniDrops());
         String name = MoneyDisplay.nameForChain(chain);
         if (name != null) {
             player.sendSystemMessage(Component

@@ -30,6 +30,13 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, DragonMineZLightmans.MOD_ID);
 
+    public static final RegistryObject<Item> ZENI_COPPER = registerCoin("zeni_copper");
+    public static final RegistryObject<Item> ZENI_IRON = registerCoin("zeni_iron");
+    public static final RegistryObject<Item> ZENI_GOLD = registerCoin("zeni_gold");
+    public static final RegistryObject<Item> ZENI_EMERALD = registerCoin("zeni_emerald");
+    public static final RegistryObject<Item> ZENI_DIAMOND = registerCoin("zeni_diamond");
+    public static final RegistryObject<Item> ZENI_NETHERITE = registerCoin("zeni_netherite");
+
     public static final RegistryObject<Item> POL_COPPER = registerCoin("pol_copper");
     public static final RegistryObject<Item> POL_IRON = registerCoin("pol_iron");
     public static final RegistryObject<Item> POL_GOLD = registerCoin("pol_gold");
@@ -107,6 +114,10 @@ public final class ModItems {
      * @throws IllegalArgumentException if the chain is not one of ours
      */
     public static List<Supplier<Item>> coinsFor(String chain) {
+        if (CurrencyChainSpec.ZENI_CHAIN.equals(chain)) {
+            return List.of(ZENI_COPPER, ZENI_IRON, ZENI_GOLD,
+                    ZENI_EMERALD, ZENI_DIAMOND, ZENI_NETHERITE);
+        }
         if (CurrencyChainSpec.POL_CHAIN.equals(chain)) {
             return List.of(POL_COPPER, POL_IRON, POL_GOLD, POL_EMERALD,
                     POL_DIAMOND, POL_NETHERITE);

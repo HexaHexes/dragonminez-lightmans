@@ -75,12 +75,15 @@ public final class DropCurrency {
      * @return the ladders, collapsed to one when they coincide
      */
     public static Ladders laddersFor(String dimensionId, boolean frieza,
-            boolean dokuroEnabled, boolean polEnabled) {
-        String regional = CurrencyMatrix.chainFor(dimensionId, dokuroEnabled, polEnabled);
+            boolean dokuroEnabled, boolean polEnabled, boolean ownZeni) {
+        String regional = CurrencyMatrix.chainFor(dimensionId, dokuroEnabled,
+                polEnabled, ownZeni);
         if (!frieza) {
             return new Ladders(regional, regional);
         }
-        String wages = polEnabled ? CurrencyChainSpec.POL_CHAIN : CurrencyMatrix.ZENI_CHAIN;
+        String wages = polEnabled ? CurrencyChainSpec.POL_CHAIN
+                : (ownZeni ? CurrencyChainSpec.ZENI_CHAIN
+                        : CurrencyMatrix.LC_MAIN_CHAIN);
         if (CurrencyMatrix.isDokuroDimension(dimensionId)) {
             // Stolen local loot (the Dokuro share, toggle-fallback applied)
             // plus army wages - the mix exists even while Dokuro is off.
