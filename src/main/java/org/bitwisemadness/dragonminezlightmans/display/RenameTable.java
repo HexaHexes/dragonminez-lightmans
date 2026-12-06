@@ -74,4 +74,29 @@ public final class RenameTable {
         }
         return RENAMES.get(stockDescriptionId);
     }
+
+    /**
+     * Which naming toggle gates a stock coin's rename (issue #16): the
+     * ladder a stock id belongs to, as the chain id
+     * {@link ZeniNamingState#enabledFor(String)} understands - {@code main}
+     * for the standard ladder, {@code chocolate_coins} for the seasonal
+     * one, {@code antique} for ancient money (which is not a chain), and
+     * {@code null} for anything this table does not rename.
+     *
+     * @param stockDescriptionId the item's stock description id
+     * @return the gating chain id, or null for a pass-through
+     */
+    public static String chainFor(String stockDescriptionId) {
+        String key = keyFor(stockDescriptionId);
+        if (key == null) {
+            return null;
+        }
+        if (key.contains("chocolate")) {
+            return "chocolate_coins";
+        }
+        if (key.contains("ancient")) {
+            return "antique";
+        }
+        return "main";
+    }
 }

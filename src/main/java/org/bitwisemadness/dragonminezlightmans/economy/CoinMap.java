@@ -193,6 +193,10 @@ public final class CoinMap {
         if (offer == null) {
             return null;
         }
+        if (!ServerConfig.zeniEnabled()) {
+            // Issue #16: the bridge stands down entirely - stock emeralds.
+            return offer;
+        }
         String chainId = CurrencyMatrix.chainFor(dimension.location().toString(),
                 ServerConfig.dokuroEnabled(), ServerConfig.polEnabled());
         ItemStack baseCostA = offer.getBaseCostA();

@@ -15,23 +15,25 @@ import org.bitwisemadness.dragonminezlightmans.display.ZeniNamingState;
 
 /**
  * Owns the mod's play-phase {@link SimpleChannel} and the one login message
- * it carries (issue #2). Follows the quick-loot pattern: Forge has no
- * payload-handler event on this line, so the channel is created and its
+ * it carries (issues #2 and #16). Follows the quick-loot pattern: Forge has
+ * no payload-handler event on this line, so the channel is created and its
  * clientbound message registered from the mod constructor, and the channel
  * is optional in both directions ({@code acceptMissingOr}) so a client
- * without this mod still connects - it just never receives the flag and
+ * without this mod still connects - it just never receives the flags and
  * renders Lightman's stock coin names.
  *
- * <p>The flag is sent once per login, on the server thread, carrying the
- * server's current {@code zeniNaming}; a client cannot supply or alter it.
- * The protocol version stays {@code "1"} until a payload change older and
- * newer ends could not understand.</p>
+ * <p>The flags are sent once per login, on the server thread, carrying the
+ * server's six current naming values as a bitmask; a client cannot supply
+ * or alter them. The protocol version moved from "1" to "2" when issue #16
+ * widened the payload from one boolean to the bitmask - a change older and
+ * newer ends could not understand, which is exactly what the version is
+ * for.</p>
  */
 @Mod.EventBusSubscriber(modid = DragonMineZLightmans.MOD_ID)
 public final class ZeniNamingChannel {
 
     /** Wire protocol version; bump only for a breaking payload change. */
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
 
     /**
      * The channel, created on first use - which is the mod constructor on
@@ -59,18 +61,18 @@ public final class ZeniNamingChannel {
                 .add();
     }
 
-    /** Applies the flag on the client thread; the context is unused. */
+    /** Applies the flags on the client thread; the context is unused. */
     private static void handle(ZeniNamingPayload payload,
             Supplier<NetworkEvent.Context> context) {
-        ZeniNamingState.setEnabled(payload.enabled());
+        payload.apply();
     }
 
-    /** Sends the server's current flag to each player as they join. */
+    /** Sends the server's current flags to each player as they join. */
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                    new ZeniNamingPayload(ZeniNamingState.enabled()));
+                    new ZeniNamingPayload(ZeniNamingState.flags()));
         }
     }
 }

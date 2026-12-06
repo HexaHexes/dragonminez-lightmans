@@ -5,15 +5,16 @@ import net.minecraftforge.common.ForgeConfigSpec;
 /**
  * The mod's SERVER configuration - issue #1 lands the first two keys of the
  * shared {@code dragonminez_lightmans-server.toml}: the currency toggles that
- * decide whether the pack's custom ladders are ever emitted. Issue #2
- * ({@code zeniNaming}) and issue #3 ({@code humanoidDropsOnly}) add their
- * keys to the same spec.
+ * decide whether the pack's custom ladders are ever emitted. Issues #2, #3
+ * and #16 add their keys to the same spec - never a second file.
  *
- * <p>Both toggles are server policy, not client preference and not a
- * per-world datapack: a disabled currency makes every trade and drop that
- * would have paid in it pay in Zeni instead (same material, same counts) -
- * the chains themselves stay registered either way, so held coins remain
- * depositable money (ruling in issue #1).</p>
+ * <p>Issue #16 splits the display flag into one naming switch per renamed
+ * chain and completes the payment side with one emission switch per chain,
+ * so every currency the pack touches has its own pair. The ruling holds for
+ * all of them: a toggle only ever disables <em>this mod's own</em> behaviour
+ * - off means stock Lightman's/vanilla, never a change inside Lightman's
+ * systems - and the chains themselves stay registered either way, so held
+ * coins remain depositable money (ruling in issue #1).</p>
  *
  * <p>Values are read live through {@link ForgeConfigSpec.ConfigValue#get()}
  * at each conversion, so a config reload applies to the next trade built.
@@ -22,19 +23,63 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class ServerConfig {
 
+    /** Server key: whether the pack's coin conversion runs at all (default on). */
+    public static final String ZENI_ENABLED_KEY = "zeniEnabled";
+
     /** Server key: whether Dokuro is ever emitted (default on). */
     public static final String DOKURO_ENABLED_KEY = "dokuroEnabled";
 
     /** Server key: whether Pol is ever emitted (default on). */
     public static final String POL_ENABLED_KEY = "polEnabled";
 
-    /** Server key: whether LC's money reads as Zeni (default on). */
+    /** Server key: whether disabled side chains re-ladder in drops (default on = they stay stock). */
+    public static final String CHOCOLATE_ENABLED_KEY = "chocolateEnabled";
+
+    /** Server key: whether antique coins stay stock in drops (default on). */
+    public static final String ANTIQUE_ENABLED_KEY = "antiqueEnabled";
+
+    /** Server key: whether emeralds stay stock in drops (default on). */
+    public static final String EMERALDS_ENABLED_KEY = "emeraldsEnabled";
+
+    /** Server key: whether the Zeni chain reads as Zeni (default on). */
     public static final String ZENI_NAMING_KEY = "zeniNaming";
+
+    /** Server key: whether the chocolate chain reads as Chocolate (default on). */
+    public static final String CHOCOLATE_NAMING_KEY = "chocolateNaming";
+
+    /** Server key: whether antique money reads as Antique (default on). */
+    public static final String ANTIQUE_NAMING_KEY = "antiqueNaming";
+
+    /** Server key: whether the Dokuro chain reads as Dokuro (default on). */
+    public static final String DOKURO_NAMING_KEY = "dokuroNaming";
+
+    /** Server key: whether the Pol chain reads as Pol (default on). */
+    public static final String POL_NAMING_KEY = "polNaming";
+
+    /** Server key: whether the emeralds chain reads as Emeralds (default on). */
+    public static final String EMERALDS_NAMING_KEY = "emeraldsNaming";
 
     /** Server key: whether only humanoid monsters drop coins (default on). */
     public static final String HUMANOID_DROPS_ONLY_KEY = "humanoidDropsOnly";
 
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
+
+    // --- payment: which emissions this mod performs at all ---------------
+
+    /**
+     * The master switch on this mod's coin conversion (issue #16): with it
+     * off the trade bridge never converts emeralds to coins and the drop
+     * rewrite never re-denominates - DMZ, Sparking and vanilla trades keep
+     * their vanilla emeralds, drops pass through exactly as Lightman rolled
+     * them. Lightman's own systems are untouched either way.
+     */
+    public static final ForgeConfigSpec.BooleanValue ZENI_ENABLED =
+            SERVER.comment("The pack's coin conversion: trades convert emeralds to "
+                            + "ladder coins and drop coins re-denominate into the region's "
+                            + "ladder. Off = the bridge stands down entirely - trades keep "
+                            + "their vanilla emeralds and drops pass through as Lightman "
+                            + "rolled them. Lightman's own behaviour is never changed.")
+                    .define(ZENI_ENABLED_KEY, true);
 
     /** Whether trades and drops may pay in the Dokuro ladder. */
     public static final ForgeConfigSpec.BooleanValue DOKURO_ENABLED =
@@ -53,29 +98,101 @@ public final class ServerConfig {
                             + "held Pol remains depositable money.")
                     .define(POL_ENABLED_KEY, true);
 
-    /** Whether money totals and coin names read as Zeni (default on). */
+    /**
+     * Side-chain emission switches (issue #16): on, Lightman's own coins
+     * behave stock (chocolate event coins stay chocolate, antiques stay
+     * antique, emeralds stay emeralds); off, this mod re-denominates coins
+     * of that chain out of the drop funnel into the kill's regional ladder,
+     * worth preserved - so a disabled chain cannot circulate, without ever
+     * touching Lightman's own sources.
+     */
+    public static final ForgeConfigSpec.BooleanValue CHOCOLATE_ENABLED =
+            SERVER.comment("Chocolate coins keep Lightman's stock behaviour in drops "
+                            + "(the seasonal event pays chocolate). Off = coins of that "
+                            + "chain falling out of a kill re-denominate into the region's "
+                            + "ladder, worth preserved.")
+                    .define(CHOCOLATE_ENABLED_KEY, true);
+
+    /** Whether antique coins stay stock in drops. */
+    public static final ForgeConfigSpec.BooleanValue ANTIQUE_ENABLED =
+            SERVER.comment("Antique coins keep Lightman's stock behaviour in drops. Off = "
+                            + "antique coins falling out of a kill re-denominate into the "
+                            + "region's ladder, worth preserved.")
+                    .define(ANTIQUE_ENABLED_KEY, true);
+
+    /** Whether raw emeralds stay stock in drops. */
+    public static final ForgeConfigSpec.BooleanValue EMERALDS_ENABLED =
+            SERVER.comment("Raw emeralds falling out of a kill keep Lightman's stock "
+                            + "behaviour (the emeralds chain). Off = they re-denominate "
+                            + "into the region's ladder, worth preserved.")
+                    .define(EMERALDS_ENABLED_KEY, true);
+
+    // --- display: one naming switch per renamed chain --------------------
+
+    /** Whether the Zeni chain's totals and coin names read as Zeni (default on). */
     public static final ForgeConfigSpec.BooleanValue ZENI_NAMING =
-            SERVER.comment("Show Lightman's Currency money totals with the pack's currency "
-                            + "names after the amount (24,000,000 Zeni, 1,250 Chocolate, "
-                            + "300 Antique, 300 Dokuro, 45,000 Pol, 24,000,000 Emeralds) "
-                            + "and name the coin items after the pack's currencies (Copper "
-                            + "Zeni, Antique Copper Zeni, ...). Off = Lightman's Currency's "
-                            + "stock display and stock coin names, byte for byte.")
+            SERVER.comment("Show the Zeni (main) chain's totals with the pack's name "
+                            + "after the amount (24,000,000 Zeni) and Lightman's standard "
+                            + "coins with their pack names (Copper Zeni and friends). Off = "
+                            + "stock Lightman's display and stock coin names for this chain "
+                            + "only. The other chains have their own switches.")
                     .define(ZENI_NAMING_KEY, true);
+
+    /** Whether the chocolate chain reads as Chocolate (default on). */
+    public static final ForgeConfigSpec.BooleanValue CHOCOLATE_NAMING =
+            SERVER.comment("Show chocolate-chain totals as 1,250 Chocolate and its coins "
+                            + "as Copper Chocolate and friends. Off = stock Lightman's "
+                            + "display and stock coin names for this chain only.")
+                    .define(CHOCOLATE_NAMING_KEY, true);
+
+    /** Whether antique money reads as Antique (default on). */
+    public static final ForgeConfigSpec.BooleanValue ANTIQUE_NAMING =
+            SERVER.comment("Show antique money totals as 300 Antique and its coins as "
+                            + "Antique Copper Zeni and friends. Off = stock Lightman's "
+                            + "display and stock coin names for this chain only.")
+                    .define(ANTIQUE_NAMING_KEY, true);
+
+    /** Whether the Dokuro chain's totals read as Dokuro (default on). */
+    public static final ForgeConfigSpec.BooleanValue DOKURO_NAMING =
+            SERVER.comment("Show Dokuro totals as 300 Dokuro. Off = stock Lightman's "
+                            + "display for this chain only; Dokuro coins keep their own "
+                            + "lang names either way.")
+                    .define(DOKURO_NAMING_KEY, true);
+
+    /** Whether the Pol chain's totals read as Pol (default on). */
+    public static final ForgeConfigSpec.BooleanValue POL_NAMING =
+            SERVER.comment("Show Pol totals as 45,000 Pol. Off = stock Lightman's display "
+                            + "for this chain only; Pol coins keep their own lang names "
+                            + "either way.")
+                    .define(POL_NAMING_KEY, true);
+
+    /** Whether the emeralds chain's totals read as Emeralds (default on). */
+    public static final ForgeConfigSpec.BooleanValue EMERALDS_NAMING =
+            SERVER.comment("Show emeralds-chain totals as 24,000,000 Emeralds instead of "
+                            + "Lightman's stock E. Off = stock Lightman's display for this "
+                            + "chain only.")
+                    .define(EMERALDS_NAMING_KEY, true);
+
+    // --- the roster gate (issue #3) --------------------------------------
 
     /** Whether coin drops are filtered to humanoid monsters (default on). */
     public static final ForgeConfigSpec.BooleanValue HUMANOID_DROPS_ONLY =
             SERVER.comment("Only humanoid monsters drop coins: entity types in the "
                             + "#dragonminez_lightmans:coin_drop_humanoids tag pay, and "
                             + "every other mob on Lightman's Currency's droplist stops "
-                            + "paying. Off = Lightman's stock droplist with no filter - "
-                            + "the region and Frieza coin rules still apply.")
+                            + "paying. Off = Lightman's stock droplist with no filter - the "
+                            + "region and Frieza coin rules still apply.")
                     .define(HUMANOID_DROPS_ONLY_KEY, true);
 
     /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
     public static final ForgeConfigSpec SPEC = SERVER.build();
 
     private ServerConfig() {
+    }
+
+    /** Whether the pack's coin conversion runs right now (live read, default on). */
+    public static boolean zeniEnabled() {
+        return ZENI_ENABLED.get();
     }
 
     /** Whether Dokuro emissions are allowed right now (live read, default on). */
@@ -88,9 +205,49 @@ public final class ServerConfig {
         return POL_ENABLED.get();
     }
 
-    /** Whether money reads as Zeni right now (live read, default on). */
+    /** Whether chocolate coins stay stock in drops right now (live read, default on). */
+    public static boolean chocolateEnabled() {
+        return CHOCOLATE_ENABLED.get();
+    }
+
+    /** Whether antique coins stay stock in drops right now (live read, default on). */
+    public static boolean antiqueEnabled() {
+        return ANTIQUE_ENABLED.get();
+    }
+
+    /** Whether raw emeralds stay stock in drops right now (live read, default on). */
+    public static boolean emeraldsEnabled() {
+        return EMERALDS_ENABLED.get();
+    }
+
+    /** Whether the Zeni chain reads as Zeni right now (live read, default on). */
     public static boolean zeniNaming() {
         return ZENI_NAMING.get();
+    }
+
+    /** Whether the chocolate chain reads as Chocolate right now (live read, default on). */
+    public static boolean chocolateNaming() {
+        return CHOCOLATE_NAMING.get();
+    }
+
+    /** Whether antique money reads as Antique right now (live read, default on). */
+    public static boolean antiqueNaming() {
+        return ANTIQUE_NAMING.get();
+    }
+
+    /** Whether the Dokuro chain reads as Dokuro right now (live read, default on). */
+    public static boolean dokuroNaming() {
+        return DOKURO_NAMING.get();
+    }
+
+    /** Whether the Pol chain reads as Pol right now (live read, default on). */
+    public static boolean polNaming() {
+        return POL_NAMING.get();
+    }
+
+    /** Whether the emeralds chain reads as Emeralds right now (live read, default on). */
+    public static boolean emeraldsNaming() {
+        return EMERALDS_NAMING.get();
     }
 
     /** Whether only humanoid monsters drop coins right now (live read, default on). */

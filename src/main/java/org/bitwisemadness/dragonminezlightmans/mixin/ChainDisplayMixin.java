@@ -20,7 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>The recorded fallback became the implementation: Lightman's display
  * data lives behind final fields on an already-loaded {@link ChainData},
  * so the API cannot swap a stock chain's display in place, while this hook
- * replaces only the return value - with the flag off it returns nothing
+ * replaces only the return value - with the chain's flag off (issue #16
+ * gives every chain its own) it returns nothing
  * and Lightman's stock formatting runs untouched, byte for byte. The
  * name lookup returns null for chains this mod does not format (unknown
  * or event-only chains), which is the deliberate no-op.</p>
@@ -38,10 +39,10 @@ public abstract class ChainDisplayMixin {
             at = @At("HEAD"), cancellable = true, remap = false)
     private void dragonminezLightmans$formatZeni(CoinValue value, MutableComponent original,
             CallbackInfoReturnable<MutableComponent> cir) {
-        if (!ZeniNamingState.enabled()) {
+        ChainData self = (ChainData) (Object) this;
+        if (!ZeniNamingState.enabledFor(self.chain)) {
             return;
         }
-        ChainData self = (ChainData) (Object) this;
         String name = MoneyDisplay.nameForChain(self.chain);
         if (name == null) {
             return;

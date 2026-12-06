@@ -1,14 +1,16 @@
 package org.bitwisemadness.dragonminezlightmans.display;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
 /**
  * Pins the rename table (issue #2): all twenty stock coin ids across
- * Lightman's three ladders map to this mod's pack names, and everything
- * else - wallets, other mods' items, a null id - passes through untouched.
+ * Lightman's three ladders map to this mod's pack names, everything else
+ * - wallets, other mods' items, a null id - passes through untouched, and
+ * each ladder resolves to the naming toggle that gates it (issue #16).
  */
 class RenameTableTest {
 
@@ -55,5 +57,24 @@ class RenameTableTest {
         assertNull(RenameTable.keyFor("minecraft:stone"));
         assertNull(RenameTable.keyFor("dragonminez_lightmans:pol_copper"));
         assertNull(RenameTable.keyFor(null));
+    }
+
+    @Test
+    void chainForMapsEveryLadderToItsNamingToggle() {
+        for (String suffix : SUFFIXES) {
+            assertNotNull(RenameTable.chainFor(STOCK_PREFIX + suffix),
+                    "no gating chain for " + suffix);
+        }
+        assertEquals("main", RenameTable.chainFor(STOCK_PREFIX + "coin_copper"));
+        assertEquals("main", RenameTable.chainFor(STOCK_PREFIX + "coin_netherite"));
+        assertEquals("chocolate_coins",
+                RenameTable.chainFor(STOCK_PREFIX + "coin_chocolate_gold"));
+        assertEquals("chocolate_coins",
+                RenameTable.chainFor(STOCK_PREFIX + "coin_chocolate_netherite"));
+        assertEquals("antique", RenameTable.chainFor(STOCK_PREFIX + "coin_ancient.lapis"));
+        assertEquals("antique",
+                RenameTable.chainFor(STOCK_PREFIX + "coin_ancient.ender_pearl"));
+        assertNull(RenameTable.chainFor("minecraft:stone"));
+        assertNull(RenameTable.chainFor(null));
     }
 }
