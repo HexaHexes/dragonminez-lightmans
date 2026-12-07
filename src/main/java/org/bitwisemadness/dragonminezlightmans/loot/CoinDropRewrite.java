@@ -58,11 +58,13 @@ import org.bitwisemadness.dragonminezlightmans.economy.DropCurrency;
  * Lightman's chance behaviour, and a roll that already holds money is
  * never topped up.</p>
  *
- * <p>Since issues #56 and #58 the funnel also warns on the three states
- * it cannot produce: a rewrite that lost its captured entity, a paid
- * region whose ladders resolved to pure Zeni, and an output that still
- * holds standard coins although no ladder leg pays them - one WARN each,
- * decisions in {@link DropTrace}, no behaviour change.</p>
+ * <p>Since issues #56, #58 and #60 the funnel also warns on the four
+ * states it cannot produce (or can only produce as a misconfiguration):
+ * a rewrite that lost its captured entity, a bridge that stood down with
+ * a roll waiting, a paid region whose ladders resolved to pure Zeni, and
+ * an output that still holds standard coins although no ladder leg pays
+ * them - one WARN each, decisions in {@link DropTrace}, no behaviour
+ * change.</p>
  */
 public final class CoinDropRewrite {
 
@@ -209,16 +211,22 @@ public final class CoinDropRewrite {
             boolean frieza, double multiplier, int floorTier, Entity entity) {
         drops = suppress(drops, ServerConfig.suppressChocolateDrops(),
                 ServerConfig.suppressAntiqueDrops());
-        if (!ServerConfig.zeniEnabled()) {
-            // Issue #16: with the bridge off nothing re-denominates.
-            return drops;
-        }
         DropCurrency.Ladders ladders = DropCurrency.laddersFor(dimensionId, frieza,
                 ServerConfig.dokuroEnabled(), ServerConfig.polEnabled(),
                 ServerConfig.zeniDrops());
         boolean zeniOnly = !ladders.isSplit()
                 && (CurrencyMatrix.LC_MAIN_CHAIN.equals(ladders.first())
                         || CurrencyChainSpec.ZENI_CHAIN.equals(ladders.first()));
+        if (!ServerConfig.zeniEnabled()) {
+            // Issue #16: with the bridge off nothing re-denominates - and
+            // issue #60 says so out loud when a roll was already waiting,
+            // because every other probe sits behind this gate.
+            if (DropTrace.traceBridgeDown(drops.size())) {
+                warnKill("stood down with zeniEnabled=false", dimensionId,
+                        frieza, ladders, zeniOnly, entity, drops);
+            }
+            return drops;
+        }
         if (DropTrace.traceRegionFallback(CurrencyMatrix.isPaidRegion(dimensionId),
                 zeniOnly)) {
             // Issue #58: a paid region resolved pure Zeni - impossible with
@@ -419,7 +427,7 @@ public final class CoinDropRewrite {
         String lookup = standard == null ? "none"
                 : (chain == null ? "null" : chain.chain);
         DragonMineZLightmans.LOGGER.warn(
-                "Drop funnel {} (issue #56/#58): entity={} dim={} frieza={} "
+                "Drop funnel {} (issues #56/#58/#60): entity={} dim={} frieza={} "
                         + "zeniEnabled={} dokuro={} pol={} zeniDrops={} "
                         + "ladders=({},{}) pureZeni={} firstStandard={} "
                         + "chainLookup={} stacks=[{}]",
