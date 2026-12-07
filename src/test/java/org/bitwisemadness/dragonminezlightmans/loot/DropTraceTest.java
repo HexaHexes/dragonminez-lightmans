@@ -6,9 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the anomaly-trace decisions (issue #56): both probes fire on the
- * impossible states only, and the standard-coin test draws the line where
- * the designed pass-throughs begin.
+ * Pins the anomaly-trace decisions (issues #56 and #58): the three probes
+ * fire on impossible or misconfigured states only, and the standard-coin
+ * and ladder-leg tests draw the line where the designed pass-throughs
+ * begin.
  */
 class DropTraceTest {
 
@@ -20,15 +21,34 @@ class DropTraceTest {
     }
 
     @Test
-    void unconvertedTracesOnlyTheImpossibleState() {
-        // Forced conversion (non-Zeni ladders), standard coin in, nothing converted.
-        assertTrue(DropTrace.traceUnconverted(false, true, false));
-        // Pure-Zeni ladders pass through by design (the identity).
-        assertFalse(DropTrace.traceUnconverted(true, true, false));
-        // Nothing standard in the roll - side chains pass by design.
-        assertFalse(DropTrace.traceUnconverted(false, false, false));
-        // Something did convert.
-        assertFalse(DropTrace.traceUnconverted(false, true, true));
+    void leakFiresWithoutAStandardPayingLeg() {
+        // Dokuro/Pol ladders and a standard coin in the output: impossible.
+        assertTrue(DropTrace.traceLeaked(false, true));
+        // A Zeni or main leg pays standard coins: survivors are correct.
+        assertFalse(DropTrace.traceLeaked(true, true));
+        // Nothing standard survived: conversion did its job.
+        assertFalse(DropTrace.traceLeaked(false, false));
+    }
+
+    @Test
+    void regionFallbackFiresInPaidRegionsOnly() {
+        // A Dokuro or Pol world resolved to pure Zeni: impossible with the
+        // toggles on, the documented fallback with them off - either way
+        // the line carries the toggle reads.
+        assertTrue(DropTrace.traceRegionFallback(true, true));
+        assertFalse(DropTrace.traceRegionFallback(true, false));
+        // Zeni regions resolve to Zeni by design and stay silent.
+        assertFalse(DropTrace.traceRegionFallback(false, true));
+        assertFalse(DropTrace.traceRegionFallback(false, false));
+    }
+
+    @Test
+    void standardPayingLegsAreZeniAndMain() {
+        assertTrue(DropTrace.isStandardPaying("zeni"));
+        assertTrue(DropTrace.isStandardPaying("main"));
+        assertFalse(DropTrace.isStandardPaying("dokuro"));
+        assertFalse(DropTrace.isStandardPaying("pol"));
+        assertFalse(DropTrace.isStandardPaying(null));
     }
 
     @Test

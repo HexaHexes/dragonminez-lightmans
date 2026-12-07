@@ -1,6 +1,8 @@
 package org.bitwisemadness.dragonminezlightmans.economy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -86,5 +88,16 @@ class CurrencyMatrixTest {
                 CurrencyMatrix.coinItemId("zeni", "emerald"));
         assertEquals("lightmanscurrency:coin_emerald",
                 CurrencyMatrix.coinItemId(CurrencyMatrix.LC_MAIN_CHAIN, "emerald"));
+    }
+
+    @Test
+    void paidRegionsCoverDokuroAndPolWorlds() {
+        assertTrue(CurrencyMatrix.isPaidRegion("dragonminez:namek"));
+        assertTrue(CurrencyMatrix.isPaidRegion("dmzsparking:new_namek"));
+        assertTrue(CurrencyMatrix.isPaidRegion("dragonminez:demon_realm"));
+        assertTrue(CurrencyMatrix.isPaidRegion("dmzsparking:vegeta"));
+        assertTrue(CurrencyMatrix.isPaidRegion("dmzsparking:space"));
+        assertFalse(CurrencyMatrix.isPaidRegion("minecraft:overworld"));
+        assertFalse(CurrencyMatrix.isPaidRegion("dmzsparking:imecka"));
     }
 }
