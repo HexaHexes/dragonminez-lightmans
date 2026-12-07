@@ -396,12 +396,27 @@ public final class LightmansConfigPatch {
      * the run policy stands down (issue #47): {@code off} never opens the
      * file, {@code once} patches a single time and then flips the key to
      * {@code off} (an I/O failure leaves the key alone so the next boot
-     * retries), and {@code always} patches every boot.
+     * retries), and {@code always} patches every boot. Every boot first
+     * writes the drop stance it actually loaded (issue #64), so the log
+     * documents the config reads without a forensic chain - the line
+     * prints regardless of the run policy.
      *
      * @param event the fully started server
      */
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
+        DragonMineZLightmans.LOGGER.info(
+                "Drop stance: zeniEnabled={} dokuro={} pol={} zeniDrops={} "
+                        + "humanoidOnly={} chocolate={} antique={} emeralds={} "
+                        + "suppressChocolate={} suppressAntique={} "
+                        + "dropStatScaling={} patch={}",
+                ServerConfig.zeniEnabled(), ServerConfig.dokuroEnabled(),
+                ServerConfig.polEnabled(), ServerConfig.zeniDrops(),
+                ServerConfig.humanoidDropsOnly(), ServerConfig.chocolateEnabled(),
+                ServerConfig.antiqueEnabled(), ServerConfig.emeraldsEnabled(),
+                ServerConfig.suppressChocolateDrops(),
+                ServerConfig.suppressAntiqueDrops(),
+                ServerConfig.dropStatScaling(), ServerConfig.lightmansPatch());
         String mode = ServerConfig.lightmansPatch();
         if (!runs(mode)) {
             return;
