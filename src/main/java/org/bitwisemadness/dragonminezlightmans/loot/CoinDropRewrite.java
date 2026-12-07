@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.bitwisemadness.dragonminezlightmans.DragonMineZLightmans;
 import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
 import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChainSpec;
 import org.bitwisemadness.dragonminezlightmans.economy.CoinMap;
@@ -56,6 +57,12 @@ import org.bitwisemadness.dragonminezlightmans.economy.DropCurrency;
  * away. Only while this mod's Zeni drops are on: stock stances keep
  * Lightman's chance behaviour, and a roll that already holds money is
  * never topped up.</p>
+ *
+ * <p>Since issue #56 the funnel also warns on the two states it cannot
+ * produce: a rewrite that lost its captured entity, and a roll that
+ * carried standard coins into non-Zeni ladders and came back with
+ * nothing converted - one WARN each, decisions in {@link DropTrace},
+ * no behaviour change.</p>
  */
 public final class CoinDropRewrite {
 
@@ -125,11 +132,17 @@ public final class CoinDropRewrite {
      */
     public static List<ItemStack> rewrite(List<ItemStack> drops, Entity entity) {
         if (entity == null) {
+            if (DropTrace.traceLostCapture(drops.size())) {
+                DragonMineZLightmans.LOGGER.warn(
+                        "Drop funnel ran without its captured entity (issue #56): "
+                                + "the roll cannot be re-denominated. roll=[{}]",
+                        describe(drops));
+            }
             return drops;
         }
         return rewrite(drops, entity.level().dimension().location().toString(),
                 DropTags.isFrieza(entity), multiplierFor(entity),
-                floorTierFor(entity));
+                floorTierFor(entity), entity);
     }
 
     /**
@@ -175,6 +188,25 @@ public final class CoinDropRewrite {
      */
     public static List<ItemStack> rewrite(List<ItemStack> drops, String dimensionId,
             boolean frieza, double multiplier, int floorTier) {
+        return rewrite(drops, dimensionId, frieza, multiplier, floorTier, null);
+    }
+
+    /**
+     * The same rewrite carrying the dying entity for the issue #56 trace -
+     * {@code null} for the direct callers, which have no entity to name in
+     * a warning. The trace runs only where nothing converted: a roll that
+     * passed every stack through under ladders conversion was forced on.
+     *
+     * @param drops       the stacks Lightman is about to drop
+     * @param dimensionId the dying entity's dimension
+     * @param frieza      whether the type is in {@code frieza_forces}
+     * @param multiplier  the stat scaling factor (issue #17); 1.0 is stock
+     * @param floorTier   the kill's loot tier, 1-6; 0 pays no floor
+     * @param entity      the dying entity, or null when a caller has none
+     * @return the rewritten stacks, or the original list when unchanged
+     */
+    private static List<ItemStack> rewrite(List<ItemStack> drops, String dimensionId,
+            boolean frieza, double multiplier, int floorTier, Entity entity) {
         drops = suppress(drops, ServerConfig.suppressChocolateDrops(),
                 ServerConfig.suppressAntiqueDrops());
         if (!ServerConfig.zeniEnabled()) {
@@ -212,7 +244,12 @@ public final class CoinDropRewrite {
                 result.add(rebuilt != null ? rebuilt : stack);
             }
         }
-        return withFloor(result != null ? result : drops, floorTier, ladders, multiplier);
+        if (result == null) {
+            // Issue #56: nothing converted - trace the impossible pass-through.
+            traceStandard(drops, dimensionId, frieza, ladders, zeniOnly, entity);
+            return withFloor(drops, floorTier, ladders, multiplier);
+        }
+        return withFloor(result, floorTier, ladders, multiplier);
     }
 
     /**
@@ -314,6 +351,65 @@ public final class CoinDropRewrite {
         List<ItemStack> result = new ArrayList<>(drops);
         result.add(stack);
         return result;
+    }
+
+    /**
+     * The issue #56 pass-through warning: fires only when {@link DropTrace}
+     * says the state is impossible - non-Zeni ladders, a standard coin in
+     * the roll, nothing converted - and carries every field that separates
+     * the surviving hypotheses (capture lost, chain lookup empty on the
+     * server, a config read that disagrees with the file).
+     *
+     * @param drops       the roll after the rewrite attempt
+     * @param dimensionId the dying entity's dimension
+     * @param frieza      whether the type is in {@code frieza_forces}
+     * @param ladders     the kill's resolved ladders
+     * @param pureZeni    whether those ladders collapsed to Zeni
+     * @param entity      the dying entity, or null when a caller has none
+     */
+    private static void traceStandard(List<ItemStack> drops, String dimensionId,
+            boolean frieza, DropCurrency.Ladders ladders, boolean pureZeni,
+            Entity entity) {
+        ItemStack standard = null;
+        for (ItemStack stack : drops) {
+            if (DropTrace.isStandardCoin(idOf(stack))) {
+                standard = stack;
+                break;
+            }
+        }
+        if (standard == null || !DropTrace.traceUnconverted(pureZeni, true, false)) {
+            return;
+        }
+        ChainData chain = CoinAPI.getApi().ChainDataOfCoin(standard);
+        DragonMineZLightmans.LOGGER.warn(
+                "Drop funnel left standard coins unconverted (issue #56): "
+                        + "entity={} dim={} frieza={} zeniEnabled={} dokuro={} "
+                        + "pol={} zeniDrops={} ladders=({},{}) firstStandard={} "
+                        + "chainLookup={} roll=[{}]",
+                entity == null ? "unknown"
+                        : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()),
+                dimensionId, frieza, ServerConfig.zeniEnabled(),
+                ServerConfig.dokuroEnabled(), ServerConfig.polEnabled(),
+                ServerConfig.zeniDrops(), ladders.first(), ladders.second(),
+                idOf(standard), chain == null ? "null" : chain.chain,
+                describe(drops));
+    }
+
+    /** One stack's registry id ({@code namespace:path}). */
+    private static String idOf(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    /** One roll as {@code id xcount} entries, for a trace line. */
+    private static String describe(List<ItemStack> drops) {
+        StringBuilder text = new StringBuilder();
+        for (ItemStack stack : drops) {
+            if (text.length() > 0) {
+                text.append(", ");
+            }
+            text.append(idOf(stack)).append(" x").append(stack.getCount());
+        }
+        return text.toString();
     }
 
     /**
