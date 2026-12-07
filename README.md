@@ -217,17 +217,20 @@ ruling):
   trading entity's own dimension). Off = Lightman's conversion keys are
   left untouched, admin edits included.
 
-Side-chain drop suppression (issue #39, both default **off** - the family
-rule: the toggle only ever removes stock behaviour when flipped):
+Side-chain drop suppression (issue #39; chocolate re-ruled default **on**
+in #51 - the family rule still holds, off is always stock Lightman's):
 
-- `suppressChocolateDrops` - chocolate coins never drop: this mod's kill
-  funnel drops no chocolate stack, and Lightman's event loot replacement
-  is disabled in his config, so the seasonal events stop paying chocolate
-  into entity and chest loot. Off = Lightman's seasonal behaviour is
-  stock.
-- `suppressAntiqueDrops` - ancient coins never drop from the funnel. A
-  pack-wide scan found antique in no loot table at all (its sources are
-  seasonal rewards), so the funnel is the whole surface. Off = stock.
+- `suppressChocolateDrops` (default **on**) - chocolate coins never drop:
+  this mod's kill funnel drops no chocolate stack, and Lightman's event
+  loot replacement is disabled in his config, so the seasonal events stop
+  paying chocolate into entity and chest loot. Off = Lightman's seasonal
+  behaviour is stock. Existing config files keep the value they were
+  seeded with, so an older server picks the new default up only by
+  flipping the line by hand or deleting the toml to re-seed it.
+- `suppressAntiqueDrops` (default **off**) - ancient coins never drop
+  from the funnel. A pack-wide scan found antique in no loot table at
+  all (its sources are seasonal rewards), so the funnel is the whole
+  surface. Off = stock.
 
 Legacy coin migration (issue #39):
 

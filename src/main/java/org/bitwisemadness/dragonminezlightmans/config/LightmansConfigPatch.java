@@ -101,7 +101,7 @@ public final class LightmansConfigPatch {
      *
      * @param zeniDrops        the drops switch (default on)
      * @param zeniTrades       the trades switch (default on)
-     * @param suppressChocolate the chocolate suppression switch (default off)
+     * @param suppressChocolate the chocolate suppression switch (default on, issue #51)
      * @return key -&gt; value, in the order they are applied
      */
     static Map<String, String> stance(boolean zeniDrops, boolean zeniTrades,
