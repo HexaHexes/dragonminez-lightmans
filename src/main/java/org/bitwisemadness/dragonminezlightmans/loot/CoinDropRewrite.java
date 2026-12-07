@@ -65,6 +65,11 @@ import org.bitwisemadness.dragonminezlightmans.economy.DropCurrency;
  * an output that still holds standard coins although no ladder leg pays
  * them - one WARN each, decisions in {@link DropTrace}, no behaviour
  * change.</p>
+ *
+ * <p>Since issue #65 every invocation also logs one INFO line with the
+ * entity, dimension, ladders and the roll's input and output - the
+ * positive record whose absence on a coin-dropping kill proves the
+ * handler never ran.</p>
  */
 public final class CoinDropRewrite {
 
@@ -209,6 +214,7 @@ public final class CoinDropRewrite {
      */
     private static List<ItemStack> rewrite(List<ItemStack> drops, String dimensionId,
             boolean frieza, double multiplier, int floorTier, Entity entity) {
+        List<ItemStack> rolled = drops;
         drops = suppress(drops, ServerConfig.suppressChocolateDrops(),
                 ServerConfig.suppressAntiqueDrops());
         DropCurrency.Ladders ladders = DropCurrency.laddersFor(dimensionId, frieza,
@@ -225,6 +231,7 @@ public final class CoinDropRewrite {
                 warnKill("stood down with zeniEnabled=false", dimensionId,
                         frieza, ladders, zeniOnly, entity, drops);
             }
+            logFunnel(dimensionId, frieza, ladders, entity, rolled, drops);
             return drops;
         }
         if (DropTrace.traceRegionFallback(CurrencyMatrix.isPaidRegion(dimensionId),
@@ -240,7 +247,9 @@ public final class CoinDropRewrite {
             // Main into main is the identity (and scaling has not moved the
             // worth), every side chain is stock: nothing in this roll can
             // change, so the original list stands - bar the tier floor.
-            return withFloor(drops, floorTier, ladders, multiplier);
+            List<ItemStack> out = withFloor(drops, floorTier, ladders, multiplier);
+            logFunnel(dimensionId, frieza, ladders, entity, rolled, out);
+            return out;
         }
         List<ItemStack> result = null;
         for (int index = 0; index < drops.size(); index++) {
@@ -262,8 +271,35 @@ public final class CoinDropRewrite {
         }
         List<ItemStack> out = withFloor(result != null ? result : drops, floorTier,
                 ladders, multiplier);
+        logFunnel(dimensionId, frieza, ladders, entity, rolled, out);
         traceLeak(out, dimensionId, frieza, ladders, zeniOnly, entity);
         return out;
+    }
+
+    /**
+     * The issue #65 positive record: one INFO line for every funnel
+     * invocation, so a coin-dropping kill either shows its input, ladders
+     * and output or - by its absence - proves the handler never ran. The
+     * probes keep carrying the config reads on impossible states; this
+     * line carries the ordinary ones.
+     *
+     * @param dimensionId the dying entity's dimension
+     * @param frieza      whether the type is in {@code frieza_forces}
+     * @param ladders     the kill's resolved ladders
+     * @param entity      the dying entity, or null when a caller has none
+     * @param rolled      the roll as Lightman produced it
+     * @param out         the stacks that hit the ground
+     */
+    private static void logFunnel(String dimensionId, boolean frieza,
+            DropCurrency.Ladders ladders, Entity entity, List<ItemStack> rolled,
+            List<ItemStack> out) {
+        DragonMineZLightmans.LOGGER.info(
+                "Drop funnel: entity={} dim={} frieza={} ladders=({},{}) "
+                        + "in=[{}] out=[{}]",
+                entity == null ? "unknown"
+                        : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()),
+                dimensionId, frieza, ladders.first(), ladders.second(),
+                describe(rolled), describe(out));
     }
 
     /**
