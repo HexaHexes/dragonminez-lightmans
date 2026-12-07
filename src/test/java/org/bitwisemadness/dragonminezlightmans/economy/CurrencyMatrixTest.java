@@ -16,6 +16,8 @@ class CurrencyMatrixTest {
     @Test
     void dokuroDimensionsPayDokuro() {
         assertEquals("dokuro", CurrencyMatrix.chainFor("dragonminez:namek", true, true));
+        assertEquals("dokuro",
+                CurrencyMatrix.chainFor("dmzsparking:namek_origin", true, true));
         assertEquals("dokuro", CurrencyMatrix.chainFor("dmzsparking:new_namek", true, true));
         assertEquals("dokuro", CurrencyMatrix.chainFor("dragonminez:demon_realm", true, true));
     }
@@ -93,6 +95,7 @@ class CurrencyMatrixTest {
     @Test
     void paidRegionsCoverDokuroAndPolWorlds() {
         assertTrue(CurrencyMatrix.isPaidRegion("dragonminez:namek"));
+        assertTrue(CurrencyMatrix.isPaidRegion("dmzsparking:namek_origin"));
         assertTrue(CurrencyMatrix.isPaidRegion("dmzsparking:new_namek"));
         assertTrue(CurrencyMatrix.isPaidRegion("dragonminez:demon_realm"));
         assertTrue(CurrencyMatrix.isPaidRegion("dmzsparking:vegeta"));

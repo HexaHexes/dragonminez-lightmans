@@ -25,9 +25,10 @@ public final class CurrencyMatrix {
      */
     public static final String LC_MAIN_CHAIN = "main";
 
-    /** Dokuro dimensions: Namek, New Namek, the Demon Realm. */
+    /** Dokuro dimensions: Namek, Namek Origin, New Namek, the Demon Realm. */
     private static final Set<String> DOKURO_DIMENSIONS = Set.of(
             "dragonminez:namek",
+            "dmzsparking:namek_origin",
             "dmzsparking:new_namek",
             "dragonminez:demon_realm");
 
