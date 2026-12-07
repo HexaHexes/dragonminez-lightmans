@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the anomaly-trace decisions (issues #56 and #58): the three probes
- * fire on impossible or misconfigured states only, and the standard-coin
- * and ladder-leg tests draw the line where the designed pass-throughs
- * begin.
+ * Pins the anomaly-trace decisions (issues #56, #58 and #60): the four
+ * probes fire on impossible or misconfigured states only, and the
+ * standard-coin and ladder-leg tests draw the line where the designed
+ * pass-throughs begin.
  */
 class DropTraceTest {
 
@@ -18,6 +18,13 @@ class DropTraceTest {
         assertFalse(DropTrace.traceLostCapture(0));
         assertTrue(DropTrace.traceLostCapture(1));
         assertTrue(DropTrace.traceLostCapture(7));
+    }
+
+    @Test
+    void bridgeDownTracesAnyNonEmptyRoll() {
+        assertFalse(DropTrace.traceBridgeDown(0));
+        assertTrue(DropTrace.traceBridgeDown(1));
+        assertTrue(DropTrace.traceBridgeDown(4));
     }
 
     @Test

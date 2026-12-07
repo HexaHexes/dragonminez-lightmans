@@ -1,15 +1,17 @@
 package org.bitwisemadness.dragonminezlightmans.loot;
 
 /**
- * The anomaly-trace decisions (issues #56 and #58), pure: the funnel warns
- * only for states it cannot produce - a rewrite whose captured entity went
- * missing, a paid region (Dokuro's or Pol's worlds) whose ladders resolved
- * to pure Zeni, and an output that still holds standard coins although no
- * ladder leg pays them. Free of Minecraft classes so the unit suite pins
- * every decision without a game runtime; {@link CoinDropRewrite} supplies
- * the facts and keeps the log lines. All three probes are bounded by
- * construction: they fire on impossible or misconfigured states only,
- * never on a designed pass-through.
+ * The anomaly-trace decisions (issues #56, #58 and #60), pure: the funnel
+ * warns only for states it cannot produce or can only produce as a
+ * misconfiguration - a rewrite whose captured entity went missing, a
+ * bridge that stood down with a roll waiting, a paid region (Dokuro's or
+ * Pol's worlds) whose ladders resolved to pure Zeni, and an output that
+ * still holds standard coins although no ladder leg pays them. Free of
+ * Minecraft classes so the unit suite pins every decision without a game
+ * runtime; {@link CoinDropRewrite} supplies the facts and keeps the log
+ * lines. All four probes are bounded by construction: they fire on
+ * impossible or misconfigured states only, never on a designed
+ * pass-through.
  */
 public final class DropTrace {
 
@@ -25,6 +27,21 @@ public final class DropTrace {
      * @return true when the lost capture must be logged
      */
     public static boolean traceLostCapture(int rollSize) {
+        return rollSize > 0;
+    }
+
+    /**
+     * Whether a stood-down bridge must be traced (issue #60): the gate
+     * returned a non-empty roll untouched because {@code zeniEnabled}
+     * reads false - every other probe sits behind that gate, so without
+     * this line that state pays total Zeni in silence. Fires per kill only
+     * while the bridge is off (an intentional stock stance), the same
+     * bounded-misconfig rationale as the region probe.
+     *
+     * @param rollSize the stacks the roll held
+     * @return true when the stand-down must be logged
+     */
+    public static boolean traceBridgeDown(int rollSize) {
         return rollSize > 0;
     }
 
