@@ -1,12 +1,13 @@
 package org.bitwisemadness.dragonminezlightmans.display;
 
 /**
- * The money format (issues #2 and #13): a chain's currency name, thousands
- * grouping and the composed {@code grouped number + space + name} string
- * every LC money total renders as while {@code zeniNaming} is on. Free of
- * Minecraft classes so the unit suite pins the whole rendering matrix -
- * the six names, grouping boundaries, zero and billion-scale values -
- * without a game runtime.
+ * The money format (issues #2, #13 and #55): a chain's currency name,
+ * thousands grouping and the composed {@code grouped number + space +
+ * name} string this mod's chains render as while their naming switch is
+ * on, plus the tournament prize line's wording. Free of Minecraft classes
+ * so the unit suite pins the whole rendering matrix - the names,
+ * grouping boundaries, zero and billion-scale values - without a game
+ * runtime.
  *
  * <p>Grouping is done by hand rather than through a {@link java.util.Locale}
  * formatter so the output is byte-identical on every server and client
@@ -17,32 +18,27 @@ public final class MoneyDisplay {
     /** Standard chain (Zeni) name. */
     public static final String ZENI = "Zeni";
 
-    /** Chocolate chain name. */
-    public static final String CHOCOLATE = "Chocolate";
-
-    /** Antique money name - LC's ancient coins are the third Zeni ladder. */
-    public static final String ANTIQUE = "Antique";
-
     /** Dokuro name - Dokuro has no official symbol, so totals spell it out. */
     public static final String DOKURO = "Dokuro";
 
     /** Pol name - Pol has no official symbol, so totals spell it out. */
     public static final String POL = "Pol";
 
-    /** Emeralds name - Lightman's emerald ladder, stock-displayed as "E". */
-    public static final String EMERALDS = "Emeralds";
-
     private MoneyDisplay() {
     }
 
     /**
-     * The currency name of a Lightman's Currency chain, or {@code null} for
-     * a chain this mod does not format (an unknown or event-only chain
-     * keeps Lightman's stock display - a null return is the deliberate
-     * no-op).
+     * The currency name of a Lightman's Currency chain, or {@code null}
+     * for a chain this mod does not format: Lightman's own chains keep
+     * his stock display byte for byte (issue #55 - a null return is the
+     * deliberate no-op). {@code main} is the one stock exception: the
+     * tournament purse line resolves zeni regions to main through the
+     * venue matrix and announces this mod's own prize, so it names the
+     * amount Zeni - that line is this mod's addition, not one of
+     * Lightman's totals.
      *
-     * @param chainId the chain id ({@code main}, {@code chocolate_coins},
-     *                {@code dokuro}, {@code pol}, {@code emeralds}, ...)
+     * @param chainId the chain id ({@code main}, {@code zeni},
+     *                {@code dokuro}, {@code pol})
      * @return the chain's currency name, or null to leave the display stock
      */
     public static String nameForChain(String chainId) {
@@ -52,10 +48,8 @@ public final class MoneyDisplay {
         return switch (chainId) {
             case "main" -> ZENI;
             case "zeni" -> ZENI;
-            case "chocolate_coins" -> CHOCOLATE;
             case "dokuro" -> DOKURO;
             case "pol" -> POL;
-            case "emeralds" -> EMERALDS;
             default -> null;
         };
     }

@@ -36,11 +36,11 @@ Zeni - whatever locale the server and the client run. One copper coin is
 worth one Zeni, and every step up the ladder is worth a hundred of the
 step below - iron 100, gold 10,000, all the way to netherite at
 10,000,000,000 - with Lightman's coin list re-pinned to match on every
-server start. Lightman's own coins read stock (his chain is legacy money:
-still depositable, still re-pinned, never renamed), while his storage
-forms take the pack's wording - "Block of Copper Zeni" and "Copper Zeni
-Pile" - and this pack's coins and storage carry their names natively.
-The naming is on by default behind `zeniNaming`, `dokuroNaming` and
+server start. Lightman's own coins, blocks and piles read stock (his
+chain is legacy money: still depositable, still re-pinned, never
+renamed - issue #55 dropped the last storage-form wording), while this
+pack's coins and storage carry their names natively. The naming is on by
+default behind `zeniNaming`, `dokuroNaming` and
 `polNaming`.
 
 **Only humanoid monsters drop coins.** By default the coin drops are
@@ -156,15 +156,11 @@ Payment:
 
 Display (each default **on**):
 
-- `zeniNaming` - this pack's Zeni totals (24,000,000 Zeni) and
-  Lightman's storage-form wording (Block of Copper Zeni, Copper Zeni
-  Pile).
+- `zeniNaming` - this pack's Zeni totals (24,000,000 Zeni). Lightman's
+  coins, blocks and piles are never renamed (issue #55), so nothing of
+  his rides this switch; Zeni coins keep their own lang names either way.
 - `dokuroNaming`, `polNaming` - the totals names 300 Dokuro and 45,000
   Pol (Dokuro and Pol coins keep their own lang names either way).
-- `chocolateNaming`, `antiqueNaming`, `emeraldsNaming` - inert since
-  issue #39: Lightman's chocolate, antique and emerald chains render his
-  stock display now, so there is nothing left for these to rename. The
-  keys stay in the config for compatibility.
 
 `humanoidDropsOnly` (default **on**) - only humanoid monsters drop coins,
 across DragonMine Z, DMZ Sparking and vanilla mobs alike. Turn it off and

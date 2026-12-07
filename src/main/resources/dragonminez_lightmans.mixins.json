@@ -18,7 +18,6 @@
   ],
   "client": [
     "ATMPageManagerMixin",
-    "BlockRenameMixin",
     "TournamentPrizeLineMixin"
   ],
   "server": [],

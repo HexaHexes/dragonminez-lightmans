@@ -6,8 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the money format (issues #2 and #13): the six currency names, the
- * chain-id lookup with its deliberate no-op for unformatted chains, and
+ * Pins the money format (issues #2, #13 and #55): the currency names of
+ * this mod's chains (plus the purse line's Zeni wording), the chain-id
+ * lookup with its deliberate no-op for Lightman's chains, and
  * locale-free grouping from zero to the netherite-coin scale.
  */
 class MoneyDisplayTest {
@@ -15,10 +16,12 @@ class MoneyDisplayTest {
     @Test
     void namesFollowTheChain() {
         assertEquals("Zeni", MoneyDisplay.nameForChain("main"));
-        assertEquals("Chocolate", MoneyDisplay.nameForChain("chocolate_coins"));
+        assertEquals("Zeni", MoneyDisplay.nameForChain("zeni"));
         assertEquals("Dokuro", MoneyDisplay.nameForChain("dokuro"));
         assertEquals("Pol", MoneyDisplay.nameForChain("pol"));
-        assertEquals("Emeralds", MoneyDisplay.nameForChain("emeralds"));
+        // Lightman's own chains keep his stock display (issue #55)
+        assertNull(MoneyDisplay.nameForChain("chocolate_coins"));
+        assertNull(MoneyDisplay.nameForChain("emeralds"));
         // unformatted chains keep Lightman's stock display
         assertNull(MoneyDisplay.nameForChain("something_else"));
         assertNull(MoneyDisplay.nameForChain(null));
@@ -27,11 +30,8 @@ class MoneyDisplayTest {
     @Test
     void formatsEveryName() {
         assertEquals("24,000,000 Zeni", MoneyDisplay.format(MoneyDisplay.ZENI, 24_000_000L));
-        assertEquals("1,250 Chocolate", MoneyDisplay.format(MoneyDisplay.CHOCOLATE, 1_250L));
-        assertEquals("300 Antique", MoneyDisplay.format(MoneyDisplay.ANTIQUE, 300L));
         assertEquals("300 Dokuro", MoneyDisplay.format(MoneyDisplay.DOKURO, 300L));
         assertEquals("45,000 Pol", MoneyDisplay.format(MoneyDisplay.POL, 45_000L));
-        assertEquals("1,000 Emeralds", MoneyDisplay.format(MoneyDisplay.EMERALDS, 1_000L));
     }
 
     @Test
