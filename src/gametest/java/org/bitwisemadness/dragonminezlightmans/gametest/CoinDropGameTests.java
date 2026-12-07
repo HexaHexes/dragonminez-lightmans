@@ -435,7 +435,9 @@ public final class CoinDropGameTests {
             }
             helper.succeed();
         } finally {
-            ServerConfig.SUPPRESS_CHOCOLATE_DROPS.set(false);
+            // Restore the shipped defaults: chocolate suppressed (on, #51),
+            // antique stock (off).
+            ServerConfig.SUPPRESS_CHOCOLATE_DROPS.set(true);
             ServerConfig.SUPPRESS_ANTIQUE_DROPS.set(false);
             ServerConfig.ZENI_DROPS.set(true);
         }

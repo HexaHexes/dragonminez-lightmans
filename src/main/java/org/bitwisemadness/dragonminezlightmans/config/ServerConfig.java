@@ -174,19 +174,20 @@ public final class ServerConfig {
     // --- side-chain drop suppression (issue #39, workstream 3b) -----------
 
     /**
-     * Whether chocolate coins are kept out of drops (issue #39): on, the
-     * funnel drops no chocolate stack and Lightman's event loot
-     * replacement is stood down in his config, so the seasonal events stop
-     * paying chocolate into entity and chest loot. Off, Lightman's stock
-     * behaviour stands - the family rule: the toggle only ever removes
-     * stock behaviour when flipped. Owner ruling: default off.
+     * Whether chocolate coins are kept out of drops (issue #39, re-ruled
+     * in #51): on, the funnel drops no chocolate stack and Lightman's
+     * event loot replacement is stood down in his config, so the seasonal
+     * events stop paying chocolate into entity and chest loot. Off,
+     * Lightman's stock behaviour stands - the family rule: off is always
+     * stock Lightman's. Owner ruling (issue #51): default on - the pack
+     * ships with chocolate out of the drops.
      */
     public static final ForgeConfigSpec.BooleanValue SUPPRESS_CHOCOLATE_DROPS =
             SERVER.comment("Keep chocolate coins out of drops: this mod's "
                             + "funnel drops none, and Lightman's event loot "
                             + "replacement is disabled in his config. Off = "
                             + "Lightman's seasonal chocolate behaviour is stock.")
-                    .define(SUPPRESS_CHOCOLATE_DROPS_KEY, false);
+                    .define(SUPPRESS_CHOCOLATE_DROPS_KEY, true);
 
     /**
      * Whether ancient coins are kept out of drops (issue #39, workstream
@@ -427,7 +428,7 @@ public final class ServerConfig {
         return ZENI_TRADES.get();
     }
 
-    /** Whether chocolate coins are kept out of drops right now (live read, default off). */
+    /** Whether chocolate coins are kept out of drops right now (live read, default on, issue #51). */
     public static boolean suppressChocolateDrops() {
         return SUPPRESS_CHOCOLATE_DROPS.get();
     }
