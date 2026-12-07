@@ -23,7 +23,7 @@ described below. Anything a trade asks for in other items is left exactly
 as it was.
 
 **Which currency follows where.** The ladder is decided by where the merchant
-stands: Namek, New Namek and the Demon Realm pay in Dokuro; Vegeta, New
+stands: Namek, Namek Origin, New Namek and the Demon Realm pay in Dokuro; Vegeta, New
 Vegeta, Frost Origin, Space and the Ship Interiors pay in Pol; the
 Overworld, the Nether, the End, Future Earth and every other dimension pay
 in Zeni. The same rule decides which coins a kill drops in each region.
@@ -55,7 +55,7 @@ Which mobs count as humanoid lives in the datapack tag
 entries without waiting for a mod update.
 
 **Frieza's forces pay their own way.** Soldiers, the Ginyu Force and the
-army's bosses are the one exception to the region rule. In Namek, New Namek
+army's bosses are the one exception to the region rule. In Namek, Namek Origin, New Namek
 or the Demon Realm they drop a fifty-fifty mix of Dokuro and Pol by value -
 an odd coin goes to Dokuro - and everywhere else, the Overworld included,
 they drop Pol alone, boss pools included. Each half follows its own switch:
@@ -141,10 +141,10 @@ Payment:
   region's ladder. Off, the bridge stands down entirely - trades keep
   their vanilla emeralds and drops pass through exactly as Lightman
   rolled them.
-- `dokuroEnabled` (default **on**) - Namek, New Namek and the Demon Realm
-  pay in Dokuro. Turn it off and those trades and drops pay Zeni instead -
-  same coins, same amounts - while the Dokuro chain stays registered, so
-  coins you already hold remain depositable money.
+- `dokuroEnabled` (default **on**) - Namek, Namek Origin, New Namek and
+  the Demon Realm pay in Dokuro. Turn it off and those trades and drops
+  pay Zeni instead - same coins, same amounts - while the Dokuro chain
+  stays registered, so coins you already hold remain depositable money.
 - `polEnabled` (default **on**) - Vegeta, New Vegeta, Frost Origin, Space
   and the Ship Interiors pay in Pol, falling back to Zeni the same way when
   it is off.
