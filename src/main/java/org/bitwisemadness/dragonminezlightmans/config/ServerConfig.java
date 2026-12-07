@@ -45,20 +45,11 @@ public final class ServerConfig {
     /** Server key: whether the Zeni chain reads as Zeni (default on). */
     public static final String ZENI_NAMING_KEY = "zeniNaming";
 
-    /** Server key: whether the chocolate chain reads as Chocolate (default on). */
-    public static final String CHOCOLATE_NAMING_KEY = "chocolateNaming";
-
-    /** Server key: whether antique money reads as Antique (default on). */
-    public static final String ANTIQUE_NAMING_KEY = "antiqueNaming";
-
     /** Server key: whether the Dokuro chain reads as Dokuro (default on). */
     public static final String DOKURO_NAMING_KEY = "dokuroNaming";
 
     /** Server key: whether the Pol chain reads as Pol (default on). */
     public static final String POL_NAMING_KEY = "polNaming";
-
-    /** Server key: whether the emeralds chain reads as Emeralds (default on). */
-    public static final String EMERALDS_NAMING_KEY = "emeraldsNaming";
 
     /** Server key: whether only humanoid monsters drop coins (default on). */
     public static final String HUMANOID_DROPS_ONLY_KEY = "humanoidDropsOnly";
@@ -267,28 +258,14 @@ public final class ServerConfig {
 
     // --- display: one naming switch per renamed chain --------------------
 
-    /** Whether the Zeni chain's totals and coin names read as Zeni (default on). */
+    /** Whether this mod's Zeni chain's totals read as Zeni (default on). */
     public static final ForgeConfigSpec.BooleanValue ZENI_NAMING =
-            SERVER.comment("Show the Zeni (main) chain's totals with the pack's name "
-                            + "after the amount (24,000,000 Zeni) and Lightman's standard "
-                            + "coins with their pack names (Copper Zeni and friends). Off = "
-                            + "stock Lightman's display and stock coin names for this chain "
-                            + "only. The other chains have their own switches.")
+            SERVER.comment("Show this mod's Zeni chain's totals with the pack's "
+                            + "name after the amount (24,000,000 Zeni). Off = stock "
+                            + "Lightman's display for this chain only; Zeni coins "
+                            + "keep their own lang names either way. Lightman's own "
+                            + "coins, blocks and piles are never renamed (issue #55).")
                     .define(ZENI_NAMING_KEY, true);
-
-    /** Whether the chocolate chain reads as Chocolate (default on). */
-    public static final ForgeConfigSpec.BooleanValue CHOCOLATE_NAMING =
-            SERVER.comment("Show chocolate-chain totals as 1,250 Chocolate and its coins "
-                            + "as Copper Chocolate and friends. Off = stock Lightman's "
-                            + "display and stock coin names for this chain only.")
-                    .define(CHOCOLATE_NAMING_KEY, true);
-
-    /** Whether antique money reads as Antique (default on). */
-    public static final ForgeConfigSpec.BooleanValue ANTIQUE_NAMING =
-            SERVER.comment("Show antique money totals as 300 Antique and its coins as "
-                            + "Antique Copper Zeni and friends. Off = stock Lightman's "
-                            + "display and stock coin names for this chain only.")
-                    .define(ANTIQUE_NAMING_KEY, true);
 
     /** Whether the Dokuro chain's totals read as Dokuro (default on). */
     public static final ForgeConfigSpec.BooleanValue DOKURO_NAMING =
@@ -303,13 +280,6 @@ public final class ServerConfig {
                             + "for this chain only; Pol coins keep their own lang names "
                             + "either way.")
                     .define(POL_NAMING_KEY, true);
-
-    /** Whether the emeralds chain's totals read as Emeralds (default on). */
-    public static final ForgeConfigSpec.BooleanValue EMERALDS_NAMING =
-            SERVER.comment("Show emeralds-chain totals as 24,000,000 Emeralds instead of "
-                            + "Lightman's stock E. Off = stock Lightman's display for this "
-                            + "chain only.")
-                    .define(EMERALDS_NAMING_KEY, true);
 
     // --- the roster gate (issue #3) --------------------------------------
 
@@ -468,19 +438,9 @@ public final class ServerConfig {
         return EMERALDS_ENABLED.get();
     }
 
-    /** Whether the Zeni chain reads as Zeni right now (live read, default on). */
+    /** Whether this mod's Zeni chain reads as Zeni right now (live read, default on). */
     public static boolean zeniNaming() {
         return ZENI_NAMING.get();
-    }
-
-    /** Whether the chocolate chain reads as Chocolate right now (live read, default on). */
-    public static boolean chocolateNaming() {
-        return CHOCOLATE_NAMING.get();
-    }
-
-    /** Whether antique money reads as Antique right now (live read, default on). */
-    public static boolean antiqueNaming() {
-        return ANTIQUE_NAMING.get();
     }
 
     /** Whether the Dokuro chain reads as Dokuro right now (live read, default on). */
@@ -491,11 +451,6 @@ public final class ServerConfig {
     /** Whether the Pol chain reads as Pol right now (live read, default on). */
     public static boolean polNaming() {
         return POL_NAMING.get();
-    }
-
-    /** Whether the emeralds chain reads as Emeralds right now (live read, default on). */
-    public static boolean emeraldsNaming() {
-        return EMERALDS_NAMING.get();
     }
 
     /** Whether only humanoid monsters drop coins right now (live read, default on). */
