@@ -241,9 +241,11 @@ Money surfaces (issue #40):
 
 - `hideBuiltinChains` (default **on**) - Lightman's main and chocolate
   chains leave the ATM exchange pages, so this mod's Zeni is the default
-  currency there with Dokuro and Pol beside it. The bank tabs and the
-  wallet's money validity are untouched: money already held always comes
-  back out. Off = the surfaces list every chain as stock.
+  currency there with Dokuro and Pol beside it, and the ATM's money-type
+  dropdowns (withdraw or deposit, balance notification, transfer,
+  salaries) list only Zeni, Dokuro, Pol and Emeralds. The account list
+  and the wallet's money validity are untouched: money already held
+  always comes back out. Off = the surfaces list every chain as stock.
 - The wallet and the ATM card accept every registered chain's coins by
   design (a wallet never strands a balance), so Zeni, Dokuro and Pol work
   there the moment they are registered - no switch needed.
