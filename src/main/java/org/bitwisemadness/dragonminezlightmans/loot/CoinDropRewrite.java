@@ -58,11 +58,11 @@ import org.bitwisemadness.dragonminezlightmans.economy.DropCurrency;
  * Lightman's chance behaviour, and a roll that already holds money is
  * never topped up.</p>
  *
- * <p>Since issue #56 the funnel also warns on the two states it cannot
- * produce: a rewrite that lost its captured entity, and a roll that
- * carried standard coins into non-Zeni ladders and came back with
- * nothing converted - one WARN each, decisions in {@link DropTrace},
- * no behaviour change.</p>
+ * <p>Since issues #56 and #58 the funnel also warns on the three states
+ * it cannot produce: a rewrite that lost its captured entity, a paid
+ * region whose ladders resolved to pure Zeni, and an output that still
+ * holds standard coins although no ladder leg pays them - one WARN each,
+ * decisions in {@link DropTrace}, no behaviour change.</p>
  */
 public final class CoinDropRewrite {
 
@@ -219,6 +219,14 @@ public final class CoinDropRewrite {
         boolean zeniOnly = !ladders.isSplit()
                 && (CurrencyMatrix.LC_MAIN_CHAIN.equals(ladders.first())
                         || CurrencyChainSpec.ZENI_CHAIN.equals(ladders.first()));
+        if (DropTrace.traceRegionFallback(CurrencyMatrix.isPaidRegion(dimensionId),
+                zeniOnly)) {
+            // Issue #58: a paid region resolved pure Zeni - impossible with
+            // the toggles on, the documented fallback with them off; either
+            // way the line carries the reads that say which.
+            warnKill("resolved pure-Zeni ladders in a paid region",
+                    dimensionId, frieza, ladders, zeniOnly, entity, drops);
+        }
         if (zeniOnly && ServerConfig.chocolateEnabled() && ServerConfig.antiqueEnabled()
                 && ServerConfig.emeraldsEnabled() && multiplier == 1.0D) {
             // Main into main is the identity (and scaling has not moved the
@@ -244,12 +252,10 @@ public final class CoinDropRewrite {
                 result.add(rebuilt != null ? rebuilt : stack);
             }
         }
-        if (result == null) {
-            // Issue #56: nothing converted - trace the impossible pass-through.
-            traceStandard(drops, dimensionId, frieza, ladders, zeniOnly, entity);
-            return withFloor(drops, floorTier, ladders, multiplier);
-        }
-        return withFloor(result, floorTier, ladders, multiplier);
+        List<ItemStack> out = withFloor(result != null ? result : drops, floorTier,
+                ladders, multiplier);
+        traceLeak(out, dimensionId, frieza, ladders, zeniOnly, entity);
+        return out;
     }
 
     /**
@@ -354,45 +360,77 @@ public final class CoinDropRewrite {
     }
 
     /**
-     * The issue #56 pass-through warning: fires only when {@link DropTrace}
-     * says the state is impossible - non-Zeni ladders, a standard coin in
-     * the roll, nothing converted - and carries every field that separates
-     * the surviving hypotheses (capture lost, chain lookup empty on the
-     * server, a config read that disagrees with the file).
+     * The issue #58 output-side leak warning: fires only when {@link
+     * DropTrace} says the kill's ladders paid no standard leg yet the
+     * output still holds a standard coin - a full pass-through or the
+     * tier floor's raw append after a missed chain lookup.
      *
-     * @param drops       the roll after the rewrite attempt
+     * @param out         the final drops, floor included
      * @param dimensionId the dying entity's dimension
      * @param frieza      whether the type is in {@code frieza_forces}
      * @param ladders     the kill's resolved ladders
      * @param pureZeni    whether those ladders collapsed to Zeni
      * @param entity      the dying entity, or null when a caller has none
      */
-    private static void traceStandard(List<ItemStack> drops, String dimensionId,
+    private static void traceLeak(List<ItemStack> out, String dimensionId,
             boolean frieza, DropCurrency.Ladders ladders, boolean pureZeni,
             Entity entity) {
+        boolean paying = DropTrace.isStandardPaying(ladders.first())
+                || DropTrace.isStandardPaying(ladders.second());
+        boolean outputStandard = false;
+        for (ItemStack stack : out) {
+            if (DropTrace.isStandardCoin(idOf(stack))) {
+                outputStandard = true;
+                break;
+            }
+        }
+        if (!DropTrace.traceLeaked(paying, outputStandard)) {
+            return;
+        }
+        warnKill("leaked standard coins past non-standard ladders",
+                dimensionId, frieza, ladders, pureZeni, entity, out);
+    }
+
+    /**
+     * One anomaly line (issues #56 and #58): the reason plus every field
+     * that separates the surviving hypotheses - capture lost, chain lookup
+     * empty on the server, a config read that disagrees with the file.
+     *
+     * @param reason      what the probe caught
+     * @param dimensionId the dying entity's dimension
+     * @param frieza      whether the type is in {@code frieza_forces}
+     * @param ladders     the kill's resolved ladders
+     * @param pureZeni    whether those ladders collapsed to Zeni
+     * @param entity      the dying entity, or null when a caller has none
+     * @param stacks      the stacks to name in the line
+     */
+    private static void warnKill(String reason, String dimensionId, boolean frieza,
+            DropCurrency.Ladders ladders, boolean pureZeni, Entity entity,
+            List<ItemStack> stacks) {
         ItemStack standard = null;
-        for (ItemStack stack : drops) {
+        for (ItemStack stack : stacks) {
             if (DropTrace.isStandardCoin(idOf(stack))) {
                 standard = stack;
                 break;
             }
         }
-        if (standard == null || !DropTrace.traceUnconverted(pureZeni, true, false)) {
-            return;
-        }
-        ChainData chain = CoinAPI.getApi().ChainDataOfCoin(standard);
+        ChainData chain = standard == null ? null
+                : CoinAPI.getApi().ChainDataOfCoin(standard);
+        String lookup = standard == null ? "none"
+                : (chain == null ? "null" : chain.chain);
         DragonMineZLightmans.LOGGER.warn(
-                "Drop funnel left standard coins unconverted (issue #56): "
-                        + "entity={} dim={} frieza={} zeniEnabled={} dokuro={} "
-                        + "pol={} zeniDrops={} ladders=({},{}) firstStandard={} "
-                        + "chainLookup={} roll=[{}]",
+                "Drop funnel {} (issue #56/#58): entity={} dim={} frieza={} "
+                        + "zeniEnabled={} dokuro={} pol={} zeniDrops={} "
+                        + "ladders=({},{}) pureZeni={} firstStandard={} "
+                        + "chainLookup={} stacks=[{}]",
+                reason,
                 entity == null ? "unknown"
                         : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()),
                 dimensionId, frieza, ServerConfig.zeniEnabled(),
                 ServerConfig.dokuroEnabled(), ServerConfig.polEnabled(),
                 ServerConfig.zeniDrops(), ladders.first(), ladders.second(),
-                idOf(standard), chain == null ? "null" : chain.chain,
-                describe(drops));
+                pureZeni, standard == null ? "none" : idOf(standard), lookup,
+                describe(stacks));
     }
 
     /** One stack's registry id ({@code namespace:path}). */

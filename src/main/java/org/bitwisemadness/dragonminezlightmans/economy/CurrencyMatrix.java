@@ -97,6 +97,20 @@ public final class CurrencyMatrix {
     }
 
     /**
+     * Whether a dimension belongs to a paid region (issue #58): one of
+     * Dokuro's three worlds or Pol's five - the dimensions where a
+     * pure-Zeni ladder can only be a toggle fallback, which the drop
+     * funnel's region probe surfaces with its toggle reads.
+     *
+     * @param dimensionId a dimension id
+     * @return true for a Dokuro or Pol world
+     */
+    public static boolean isPaidRegion(String dimensionId) {
+        return DOKURO_DIMENSIONS.contains(dimensionId)
+                || POL_DIMENSIONS.contains(dimensionId);
+    }
+
+    /**
      * The coin item id of a ladder's tier: same-material mapping, so an
      * emerald becomes the emerald-tier coin of the ladder ({@code 1:1}) and
      * an emerald block becomes nine of them.

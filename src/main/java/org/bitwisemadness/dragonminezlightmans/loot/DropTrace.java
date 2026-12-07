@@ -1,14 +1,15 @@
 package org.bitwisemadness.dragonminezlightmans.loot;
 
 /**
- * The anomaly-trace decisions (issue #56), pure: the funnel warns only for
- * states the code cannot produce - a rewrite whose captured entity went
- * missing, and a roll that carried standard coins into non-Zeni ladders and
- * came back with nothing converted. Free of Minecraft classes so the unit
- * suite pins both conditions and the standard-coin test without a game
- * runtime; {@link CoinDropRewrite} supplies the facts and keeps the log
- * line itself. Both probes are bounded by construction: they fire on
- * impossible states only, never on a designed pass-through.
+ * The anomaly-trace decisions (issues #56 and #58), pure: the funnel warns
+ * only for states it cannot produce - a rewrite whose captured entity went
+ * missing, a paid region (Dokuro's or Pol's worlds) whose ladders resolved
+ * to pure Zeni, and an output that still holds standard coins although no
+ * ladder leg pays them. Free of Minecraft classes so the unit suite pins
+ * every decision without a game runtime; {@link CoinDropRewrite} supplies
+ * the facts and keeps the log lines. All three probes are bounded by
+ * construction: they fire on impossible or misconfigured states only,
+ * never on a designed pass-through.
  */
 public final class DropTrace {
 
@@ -28,32 +29,59 @@ public final class DropTrace {
     }
 
     /**
-     * Whether an unconverted roll must be traced: the ladders were not
-     * pure Zeni (so conversion of standard coins was forced), the input
-     * carried a standard coin, and nothing in the roll converted. Every
-     * designed pass-through fails one of the three - pure-Zeni ladders
-     * (the identity), rolls without standard money (side chains pass by
-     * design), and rolls where any stack did convert.
+     * Whether an output must be traced (issue #58): the kill's ladders had
+     * no standard-paying leg - neither Zeni nor Lightman's main pays this
+     * kill - yet the output still holds a standard coin. Conversion was
+     * forced for those coins, so any survivor leaked: a full pass-through,
+     * or the tier floor appending its raw item after a missed chain
+     * lookup (an empty roll has no input to check, which is why this keys
+     * on the output). Kills that legitimately pay in Zeni or main have a
+     * standard leg and never trace.
      *
-     * @param pureZeni       whether the kill's ladders collapsed to Zeni
-     * @param inputStandard  whether the input held a standard coin
-     * @param converted      whether any stack in the roll converted
-     * @return true when the pass-through must be logged
+     * @param standardPayingLeg whether either ladder leg pays standard coins
+     * @param outputStandard    whether the output holds a standard coin
+     * @return true when the leak must be logged
      */
-    public static boolean traceUnconverted(boolean pureZeni, boolean inputStandard,
-            boolean converted) {
-        return !pureZeni && inputStandard && !converted;
+    public static boolean traceLeaked(boolean standardPayingLeg,
+            boolean outputStandard) {
+        return !standardPayingLeg && outputStandard;
+    }
+
+    /**
+     * Whether a region fallback must be traced (issue #58): a kill in a
+     * paid region whose ladders collapsed to pure Zeni. With the toggles
+     * on that state is impossible; with them off it is the documented
+     * fallback - either way the printed line carries the toggle reads that
+     * say which it was.
+     *
+     * @param paidRegion whether the dimension belongs to a paid region
+     * @param pureZeni   whether the ladders collapsed to Zeni
+     * @return true when the fallback must be logged
+     */
+    public static boolean traceRegionFallback(boolean paidRegion, boolean pureZeni) {
+        return paidRegion && pureZeni;
+    }
+
+    /**
+     * Whether one ladder leg pays standard coins: this mod's Zeni and
+     * Lightman's main chain do; Dokuro and Pol do not.
+     *
+     * @param leg a ladder leg's chain id, or null
+     * @return true when the leg pays standard coins
+     */
+    public static boolean isStandardPaying(String leg) {
+        return "zeni".equals(leg) || "main".equals(leg);
     }
 
     /**
      * Whether one item id is a standard coin the funnel must re-denominate
-     * under non-Zeni ladders: Lightman's six main-chain core coins and this
-     * mod's own zeni coins. Chocolate, antique, emeralds, this mod's
+     * under non-standard ladders: Lightman's six main-chain core coins and
+     * this mod's own zeni coins. Chocolate, antique, emeralds, this mod's
      * dokuro/pol coins and every side chain pass through by design and can
      * never trace on their own.
      *
      * @param itemId the stack's registry id ({@code namespace:path})
-     * @return true when the id must convert away under non-Zeni ladders
+     * @return true when the id must convert away under non-standard ladders
      */
     public static boolean isStandardCoin(String itemId) {
         if (itemId == null) {
