@@ -17,6 +17,7 @@
     "WishMergeMixin"
   ],
   "client": [
+    "ATMMoneyInputMixin",
     "ATMPageManagerMixin",
     "TournamentPrizeLineMixin"
   ],
