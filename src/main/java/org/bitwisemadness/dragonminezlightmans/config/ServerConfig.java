@@ -99,6 +99,9 @@ public final class ServerConfig {
     /** Server key: Lightman's built-in chains leave the money surfaces (default on, issue #40). */
     public static final String HIDE_BUILTIN_CHAINS_KEY = "hideBuiltinChains";
 
+    /** Server key: how often the Lightman's config patch runs (default always, issue #47). */
+    public static final String LIGHTMANS_PATCH_KEY = "lightmansConfigPatch";
+
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
     // --- payment: which emissions this mod performs at all ---------------
@@ -376,6 +379,23 @@ public final class ServerConfig {
                             + "load stock.")
                     .define(MONEY_WISHES_ENABLED_KEY, true);
 
+    /**
+     * How often the Lightman's config patch runs (issue #47): {@code always}
+     * re-pins the loot tier items and folds this mod's drop roster into
+     * Lightman's config on every server start, {@code once} runs the patch a
+     * single time and then flips this key to {@code off}, and {@code off}
+     * leaves Lightman's file untouched - stock Lightman's behaviour, exactly
+     * as a world without this mod. Owner ruling: default always.
+     */
+    public static final ForgeConfigSpec.ConfigValue<String> LIGHTMANS_PATCH =
+            SERVER.comment("How often the Lightman's config patch runs. \"always\" "
+                            + "re-pins the loot tier items and merges this mod's drop "
+                            + "roster on every server start (default), \"once\" runs "
+                            + "it a single time then switches itself off, and \"off\" "
+                            + "never touches Lightman's config file.")
+                    .defineInList(LIGHTMANS_PATCH_KEY, LightmansConfigPatch.DEFAULT_MODE,
+                            LightmansConfigPatch.PATCH_MODES);
+
     /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
     public static final ForgeConfigSpec SPEC = SERVER.build();
 
@@ -425,6 +445,11 @@ public final class ServerConfig {
     /** Whether Lightman's built-in chains are hidden from the money surfaces right now (live read, default on). */
     public static boolean hideBuiltinChains() {
         return HIDE_BUILTIN_CHAINS.get();
+    }
+
+    /** How often the Lightman's config patch runs right now (live read, default always, issue #47). */
+    public static String lightmansPatch() {
+        return LIGHTMANS_PATCH.get();
     }
 
     /** Whether chocolate coins stay stock in drops right now (live read, default on). */

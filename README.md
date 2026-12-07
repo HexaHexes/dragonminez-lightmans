@@ -65,7 +65,13 @@ Namek; turn both off and the mix is plain Zeni.
 Drops otherwise follow Lightman's Currency's usual rules: a player has to
 land the killing blow for ordinary mobs (boss pools pay out regardless), and
 spawner-farmed or automated fake-player kills answer to that mod's own
-settings.
+settings. One rule this mod adds on top: a qualifying kill never comes up
+empty. Lightman's pools roll on chance, so ordinary kills can perfectly
+well pay nothing at all - instead, a roll that produced no money still
+drops one coin of that mob's own tier, worth and all, denominated through
+the region and Frieza rules exactly like a rolled stack. Boss pools are
+always paid, and stock stances (`zeniEnabled` or `zeniDrops` off) keep
+Lightman's chance behaviour untouched.
 
 **Dragon ball wishes pay in coins.** Every dragon's list gains one
 currency wish next to its stock entries: Shenron's "A Mountain of Zeni"
@@ -96,12 +102,18 @@ this mod's yen-priced bridge owns those offers. Lightman's chain itself
 stays intact and re-pinned, so existing balances, the ATM and his own
 mechanisms keep working - the coins simply stop being this pack's.
 
-**One step for existing worlds.** Lightman's saved drop lists win over this
-mod's roster whenever they were written first, so on a world where
-Lightman's Currency ran before this mod's coin drops existed, open
-`config/lightmanscurrency-common.txt`, delete the `[loot.entities.lists]`
-section once and restart the server - the roster re-seeds itself then.
-Fresh installs need nothing.
+**Existing worlds, handled automatically.** Lightman's saved drop lists
+win over this mod's roster whenever they were written first, so on a
+world where Lightman's Currency ran before this mod's coin drops existed,
+his config would list none of this mod's mobs. The config patch closes
+that gap on its own: every server start it folds the roster into
+`config/lightmanscurrency-common.txt`, the entity droplist section only,
+adding this mod's ids beside whatever is already there - admin entries,
+comments and the chest lists are left exactly as they are - and mirrors
+the result into Lightman's own options so the merge is live the same
+boot. How often it runs is `lightmansConfigPatch` (default **always**):
+`once` patches a single time and then switches itself off, `off` never
+opens Lightman's file at all. Fresh installs need nothing either way.
 
 The mod runs entirely on the server. Players don't need it installed to join
 or to see any of this - a server running DragonMine Z: Lightman's Currency
@@ -158,6 +170,14 @@ Display (each default **on**):
 across DragonMine Z, DMZ Sparking and vanilla mobs alike. Turn it off and
 Lightman's Currency's stock drop lists decide who drops coins, with no
 humanoid filter; the region and Frieza coin rules still apply.
+
+`lightmansConfigPatch` (default **always**) - how often this mod patches
+Lightman's own `config/lightmanscurrency-common.txt`: it re-pins the loot
+tier items to the current stance and folds this mod's drop roster into
+the entity droplists, touching nothing else in the file. `once` runs the
+patch a single time and then sets itself to `off`, and `off` never opens
+Lightman's file - his config keeps exactly the values an admin left
+there, with none of this mod's patching.
 
 Tournaments:
 
