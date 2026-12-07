@@ -1,12 +1,17 @@
 package org.bitwisemadness.dragonminezlightmans.loot;
 
 import com.dragonminez.common.init.entities.MobBattlePowerHelper;
+import io.github.lightman314.lightmanscurrency.LCConfig;
 import io.github.lightman314.lightmanscurrency.api.money.coins.CoinAPI;
 import io.github.lightman314.lightmanscurrency.api.money.coins.data.ChainData;
 import io.github.lightman314.lightmanscurrency.api.money.coins.data.coin.CoinEntry;
 import io.github.lightman314.lightmanscurrency.common.items.AncientCoinItem;
+import io.github.lightman314.lightmanscurrency.common.loot.LootManager;
+import io.github.lightman314.lightmanscurrency.common.loot.tiers.EntityPoolLevel;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -14,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.bitwisemadness.dragonminezlightmans.config.ServerConfig;
 import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChainSpec;
 import org.bitwisemadness.dragonminezlightmans.economy.CoinMap;
@@ -41,8 +47,20 @@ import org.bitwisemadness.dragonminezlightmans.economy.DropCurrency;
  * stack scaled to zero drops nothing at all. {@link DropCapture} supplies
  * the entity - this runs inside {@code LootManager.DropEntityLoot}, below
  * the gate that recorded it.</p>
+ *
+ * <p>Since issue #47 the funnel also pays the kill's tier floor: a
+ * qualifying roll that ends up holding no money at all still drops one
+ * coin of the kill's own tier - Lightman's configured {@code lootItemT*}
+ * item, denominated through the kill's ladders like any rolled stack,
+ * with a stock-multiplier retry so scaling can never round the guarantee
+ * away. Only while this mod's Zeni drops are on: stock stances keep
+ * Lightman's chance behaviour, and a roll that already holds money is
+ * never topped up.</p>
  */
 public final class CoinDropRewrite {
+
+    /** The tier digits in Lightman's loot table paths ({@code .../tier2}). */
+    private static final Pattern TIER_PATH = Pattern.compile("tier([1-6])");
 
     private CoinDropRewrite() {
     }
@@ -98,7 +116,8 @@ public final class CoinDropRewrite {
 
     /**
      * Rewrites one death's rolled drops on the dying entity's dimension,
-     * scaled by the entity's stats (issue #17).
+     * scaled by the entity's stats (issue #17) and floored at the tier
+     * Lightman's pools would roll for it (issue #47).
      *
      * @param drops  the stacks Lightman is about to drop
      * @param entity the dying entity; null passes the drops through
@@ -109,12 +128,13 @@ public final class CoinDropRewrite {
             return drops;
         }
         return rewrite(drops, entity.level().dimension().location().toString(),
-                DropTags.isFrieza(entity), multiplierFor(entity));
+                DropTags.isFrieza(entity), multiplierFor(entity),
+                floorTierFor(entity));
     }
 
     /**
-     * Rewrites one death's rolled drops unscaled - the pre-#17 contract,
-     * for callers and tests that do not read stats.
+     * Rewrites one death's rolled drops unscaled and unfloored - the
+     * pre-#17 contract, for callers and tests that do not read stats.
      *
      * @param drops       the stacks Lightman is about to drop
      * @param dimensionId the dying entity's dimension
@@ -123,13 +143,13 @@ public final class CoinDropRewrite {
      */
     public static List<ItemStack> rewrite(List<ItemStack> drops, String dimensionId,
             boolean frieza) {
-        return rewrite(drops, dimensionId, frieza, 1.0D);
+        return rewrite(drops, dimensionId, frieza, 1.0D, 0);
     }
 
     /**
      * Rewrites one death's rolled drops for a dimension, Frieza status and
      * stat multiplier - the currency toggles are read live here, at the
-     * moment of the kill.
+     * moment of the kill. No tier floor: callers with no entity pass zero.
      *
      * @param drops       the stacks Lightman is about to drop
      * @param dimensionId the dying entity's dimension
@@ -139,6 +159,22 @@ public final class CoinDropRewrite {
      */
     public static List<ItemStack> rewrite(List<ItemStack> drops, String dimensionId,
             boolean frieza, double multiplier) {
+        return rewrite(drops, dimensionId, frieza, multiplier, 0);
+    }
+
+    /**
+     * Rewrites one death's rolled drops and, when the roll came up empty,
+     * pays the kill's tier floor (issue #47).
+     *
+     * @param drops       the stacks Lightman is about to drop
+     * @param dimensionId the dying entity's dimension
+     * @param frieza      whether the type is in {@code frieza_forces}
+     * @param multiplier  the stat scaling factor (issue #17); 1.0 is stock
+     * @param floorTier   the kill's loot tier, 1-6; 0 pays no floor
+     * @return the rewritten stacks, or the original list when unchanged
+     */
+    public static List<ItemStack> rewrite(List<ItemStack> drops, String dimensionId,
+            boolean frieza, double multiplier, int floorTier) {
         drops = suppress(drops, ServerConfig.suppressChocolateDrops(),
                 ServerConfig.suppressAntiqueDrops());
         if (!ServerConfig.zeniEnabled()) {
@@ -155,8 +191,8 @@ public final class CoinDropRewrite {
                 && ServerConfig.emeraldsEnabled() && multiplier == 1.0D) {
             // Main into main is the identity (and scaling has not moved the
             // worth), every side chain is stock: nothing in this roll can
-            // change, so the original list stands.
-            return drops;
+            // change, so the original list stands - bar the tier floor.
+            return withFloor(drops, floorTier, ladders, multiplier);
         }
         List<ItemStack> result = null;
         for (int index = 0; index < drops.size(); index++) {
@@ -176,7 +212,108 @@ public final class CoinDropRewrite {
                 result.add(rebuilt != null ? rebuilt : stack);
             }
         }
-        return result != null ? result : drops;
+        return withFloor(result != null ? result : drops, floorTier, ladders, multiplier);
+    }
+
+    /**
+     * The kill's tier floor (issue #47): a qualifying roll that holds no
+     * money at all still pays - one coin of the kill's tier, taken from
+     * Lightman's own {@code lootItemT*} config so it is the very item his
+     * pools would have rolled, denominated through the kill's ladders like
+     * any other stack, with a stock-multiplier retry so scaling can never
+     * round the guarantee away. Only while this mod's Zeni drops are on:
+     * stock stances keep Lightman's chance behaviour, and a roll that
+     * already holds money is never topped up.
+     *
+     * @param drops      the roll after the rewrite
+     * @param floorTier  the kill's tier, 1-6; zero pays no floor
+     * @param ladders    the kill's ladders
+     * @param multiplier the stat scaling factor (issue #17)
+     * @return the drops, with the floor appended when they held no money
+     */
+    private static List<ItemStack> withFloor(List<ItemStack> drops, int floorTier,
+            DropCurrency.Ladders ladders, double multiplier) {
+        if (floorTier < 1 || floorTier > 6 || !ServerConfig.zeniDrops()
+                || holdsMoney(drops)) {
+            return drops;
+        }
+        Item tierItem = tierItem(floorTier);
+        if (tierItem == null || tierItem == Items.AIR) {
+            // The tier pays nothing by admin choice; the config wins.
+            return drops;
+        }
+        ItemStack raw = new ItemStack(tierItem);
+        List<CoinMap.Plan> plans = plansFor(raw, ladders, multiplier);
+        if (plans == null) {
+            // The tier coin passes through as itself: it already is money.
+            return append(drops, raw);
+        }
+        if (plans.isEmpty()) {
+            plans = plansFor(raw, ladders, 1.0D);
+            if (plans == null) {
+                return append(drops, raw);
+            }
+        }
+        List<ItemStack> result = drops;
+        for (CoinMap.Plan plan : plans) {
+            ItemStack built = build(plan);
+            if (built != null) {
+                result = append(result, built);
+            }
+        }
+        return result;
+    }
+
+    /** Whether a roll already carries money of any chain. */
+    private static boolean holdsMoney(List<ItemStack> drops) {
+        for (ItemStack stack : drops) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (stack.getItem() instanceof AncientCoinItem) {
+                return true;
+            }
+            if (CoinAPI.getApi().ChainDataOfCoin(stack) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Lightman's configured coin for one loot tier, or null when unset. */
+    private static Item tierItem(int floorTier) {
+        return switch (floorTier) {
+            case 1 -> LCConfig.COMMON.lootItem1.get();
+            case 2 -> LCConfig.COMMON.lootItem2.get();
+            case 3 -> LCConfig.COMMON.lootItem3.get();
+            case 4 -> LCConfig.COMMON.lootItem4.get();
+            case 5 -> LCConfig.COMMON.lootItem5.get();
+            default -> LCConfig.COMMON.lootItem6.get();
+        };
+    }
+
+    /**
+     * The tier Lightman's pools would roll for this entity (issue #47):
+     * its pool level's loot table path carries the tier, and a mob with no
+     * pool level - outside the droplists entirely - earns no floor.
+     *
+     * @param entity the dying entity
+     * @return the tier to floor at, or zero for none
+     */
+    private static int floorTierFor(Entity entity) {
+        EntityPoolLevel level = LootManager.GetEntityPoolLevel(entity.getType());
+        if (level == null) {
+            return 0;
+        }
+        Matcher matcher = TIER_PATH.matcher(level.lootTable.getPath());
+        return matcher.find() ? Integer.parseInt(matcher.group(1)) : 0;
+    }
+
+    /** One stack appended without disturbing the list it came from. */
+    private static List<ItemStack> append(List<ItemStack> drops, ItemStack stack) {
+        List<ItemStack> result = new ArrayList<>(drops);
+        result.add(stack);
+        return result;
     }
 
     /**

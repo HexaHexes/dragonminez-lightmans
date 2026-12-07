@@ -1,21 +1,25 @@
 package org.bitwisemadness.dragonminezlightmans.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import org.bitwisemadness.dragonminezlightmans.loot.DropRoster;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the Lightman config patch (issue #39): the toggle stance derives
- * the exact key table (Zeni loot ids when drops are on, stock ids when
- * off, the vanilla-trader flags stood down only while trades pay this
- * mod's Zeni), and the line patcher rewrites only those keys - every
- * comment and every other line surviving byte for byte, a missing key
- * leaving the file alone.
+ * Pins the Lightman config patch (issues #39 and #47): the toggle stance
+ * derives the exact key table (Zeni loot ids when drops are on, stock ids
+ * when off, the vanilla-trader flags stood down only while trades pay this
+ * mod's Zeni), the line patcher rewrites only those keys - every comment
+ * and every other line surviving byte for byte, a missing key leaving the
+ * file alone - the roster merge folds this mod's ids into Lightman's
+ * entity droplists without disturbing a single admin entry or the chest
+ * lists, and the run policy is always/once/off with once self-disabling.
  */
 class LightmansConfigPatchTest {
 
@@ -122,5 +126,84 @@ class LightmansConfigPatchTest {
                 stock);
         assertTrue(String.join("\n", untouched)
                 .contains("\tlootReplacements=true"));
+    }
+
+    private static final String ROSTER_SAMPLE = "[loot.entities]\n"
+            + "\t[loot.entities.lists]\n"
+            + "\t\t#List of Entities that will drop loot.\n"
+            + "\t\tT1=[\"minecraft:slime\"]\n"
+            + "\t\tT2=[\"minecraft:zombie\",\"admin:custom\"]\n"
+            + "\t\tBossT4=[\"minecraft:warden\"]\n"
+            + "\t\tT6=[]\n"
+            + "[loot.chests.lists]\n"
+            + "\t\tT2=[\"minecraft:chests/simple_dungeon\"]\n";
+
+    /** Issue #47: additive, section-aware, and admin entries survive. */
+    @Test
+    void rosterMergeFoldsTheRosterIntoTheEntityListsOnly() {
+        List<String> sample = ROSTER_SAMPLE.lines().toList();
+        LightmansConfigPatch.RosterMerge merge =
+                LightmansConfigPatch.mergeRoster(sample);
+        List<String> merged = merge.lines();
+
+        assertEquals(sample.size(), merged.size(), "merge only rewrites lines");
+        assertEquals(sample.get(0), merged.get(0));
+        assertEquals(sample.get(2), merged.get(2), "comments survive");
+        assertEquals(sample.get(8), merged.get(8),
+                "the chest lists share the key names and stay untouched");
+        assertCarries(merged, 3, DropRoster.idsFor("T1"));
+        assertCarries(merged, 4, List.of("minecraft:zombie", "admin:custom"));
+        assertCarries(merged, 4, DropRoster.idsFor("T2"));
+        assertCarries(merged, 5, DropRoster.idsFor("BOSS_T4"));
+        assertCarries(merged, 6, DropRoster.idsFor("T6"));
+        assertTrue(merged.get(4).startsWith("\t\tT2=["), merged.get(4));
+        assertTrue(merged.get(4).endsWith("]"), "no trailing junk: " + merged.get(4));
+
+        Map<String, List<String>> lists = merge.lists();
+        assertEquals(List.of("minecraft:zombie", "admin:custom"),
+                lists.get("T2").subList(0, 2), "the admin entry leads the list");
+        assertFalse(lists.get("T2").contains("minecraft:chests/simple_dungeon"),
+                "the chest list is a different section");
+        assertTrue(lists.get("T6").containsAll(DropRoster.idsFor("T6")));
+
+        assertSame(merged, LightmansConfigPatch.mergeRoster(merged).lines(),
+                "a second pass changes nothing");
+    }
+
+    /** A config without the section is left exactly as it stands. */
+    @Test
+    void rosterMergeSkipsAConfigWithoutTheEntitySection() {
+        List<String> plain = List.of("# nothing here",
+                "\tT2=[\"minecraft:zombie\"]");
+        LightmansConfigPatch.RosterMerge merge =
+                LightmansConfigPatch.mergeRoster(plain);
+
+        assertSame(plain, merge.lines());
+        assertTrue(merge.lists().isEmpty());
+    }
+
+    /** Issue #47: the run policy is always/once/off, and once turns itself off. */
+    @Test
+    void patchModesAreAlwaysOnceOff() {
+        assertEquals(List.of("always", "once", "off"),
+                LightmansConfigPatch.PATCH_MODES);
+        assertEquals("always", LightmansConfigPatch.DEFAULT_MODE);
+        assertTrue(LightmansConfigPatch.runs("always"));
+        assertTrue(LightmansConfigPatch.runs("once"));
+        assertFalse(LightmansConfigPatch.runs("off"),
+                "off never touches Lightman's file");
+        assertTrue(LightmansConfigPatch.selfDisables("once"),
+                "once patches this boot then sets itself to off");
+        assertFalse(LightmansConfigPatch.selfDisables("always"),
+                "always keeps patching every boot");
+    }
+
+    private static void assertCarries(List<String> lines, int index,
+            List<String> ids) {
+        String line = lines.get(index);
+        for (String id : ids) {
+            assertTrue(line.contains("\"" + id + "\""),
+                    "line " + index + " must carry " + id + ": " + line);
+        }
     }
 }

@@ -44,7 +44,8 @@ import org.bitwisemadness.dragonminezlightmans.loot.DropTags;
  * through the shipped mixins: a humanoid pays, a slime stays silent while
  * the gate is on and pays with it off, and a Frieza soldier in the
  * Overworld pays Pol only. The Namek split is a direct rewrite call, so
- * its exact denominations assert without a loot roll.
+ * its exact denominations assert without a loot roll - as does issue #47's
+ * tier floor, where a roll that produced nothing must still pay.
  *
  * <p>Lightman's loot pools roll on chance (75% per tier), so "pays"
  * assertions retry bounded kills; "silent" assertions are deterministic -
@@ -437,6 +438,50 @@ public final class CoinDropGameTests {
             ServerConfig.SUPPRESS_CHOCOLATE_DROPS.set(false);
             ServerConfig.SUPPRESS_ANTIQUE_DROPS.set(false);
             ServerConfig.ZENI_DROPS.set(true);
+        }
+    }
+
+    /** Issue #47: a roll that paid nothing still pays the kill's tier floor. */
+    @GameTest(template = "empty")
+    public static void empty_roll_still_pays_the_tier_floor(GameTestHelper helper) {
+        ServerConfig.ZENI_ENABLED.set(true);
+        ServerConfig.ZENI_DROPS.set(true);
+        ServerConfig.DOKURO_ENABLED.set(true);
+        ServerConfig.POL_ENABLED.set(true);
+        Mob soldier = null;
+        try {
+            ResourceLocation id = new ResourceLocation("dragonminez", "saga_friezasoldier01");
+            EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(id);
+            if (type == null) {
+                helper.fail("entity type not registered: " + id);
+                return;
+            }
+            soldier = spawnMob(helper, type);
+            List<ItemStack> floor = CoinDropRewrite.rewrite(List.of(), soldier);
+            if (floor.isEmpty()) {
+                helper.fail("an empty roll paid nothing at all");
+                return;
+            }
+            boolean paid = false;
+            for (ItemStack coin : floor) {
+                if (BuiltInRegistries.ITEM.getKey(coin.getItem()).toString()
+                        .startsWith(POL_PREFIX)) {
+                    paid = true;
+                }
+            }
+            if (!paid) {
+                helper.fail("the tier floor did not pay Pol: " + describe(floor));
+                return;
+            }
+            helper.succeed();
+        } finally {
+            if (soldier != null) {
+                soldier.discard();
+            }
+            ServerConfig.ZENI_ENABLED.set(true);
+            ServerConfig.ZENI_DROPS.set(true);
+            ServerConfig.DOKURO_ENABLED.set(true);
+            ServerConfig.POL_ENABLED.set(true);
         }
     }
 
