@@ -253,10 +253,15 @@ Money surfaces (issue #40):
 - `dropStatScaling` (default **on**) - a kill's coins scale with the
   dying mob's power: DragonMineZ battle power for mobs its systems
   manage, vanilla health and attack otherwise. A 100-power (or 20-health)
-  mob drops exactly what it rolls; stronger mobs drop up to four times
-  more, weaker ones down to a quarter - both ends tunable with
-  `dropScalingMin` (default **0.25**) and `dropScalingMax` (default
-  **4.0**). Turn it off and Lightman's stock roll stands untouched.
+  mob drops exactly what it rolls; stronger mobs drop up to six times
+  more, weaker ones down to a quarter. The curve runs in two layers: the
+  server config's `dropScalingMin` (default **0.25**) and `dropScalingMax`
+  (default **6.0**) are the hard clamps no datapack can escape, and
+  `data/<namespace>/drop_scaling/*.json` tunes the curve inside them -
+  `baseline` (default 100), `stepPerDecade` (default 1) and the `min` /
+  `max` band - picked up on `/reload`, in any namespace. With no such
+  file the config values are the curve exactly as before. Turn it off and
+  Lightman's stock roll stands untouched.
 
 Trading in coins isn't optional - that's what this mod is for - and the
 humanoid roster itself lives in the

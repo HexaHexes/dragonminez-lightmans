@@ -60,7 +60,7 @@ public final class ServerConfig {
     /** Server key: the scaling multiplier floor (default 0.25). */
     public static final String DROP_SCALING_MIN_KEY = "dropScalingMin";
 
-    /** Server key: the scaling multiplier ceiling (default 4.0). */
+    /** Server key: the scaling multiplier ceiling (default 6.0). */
     public static final String DROP_SCALING_MAX_KEY = "dropScalingMax";
 
     /** Server key: per-tournament purses as {@code id=amount} entries. */
@@ -304,14 +304,18 @@ public final class ServerConfig {
     /** The scaling multiplier floor (default 0.25). */
     public static final ForgeConfigSpec.DoubleValue DROP_SCALING_MIN =
             SERVER.comment("The lowest multiplier a stat-scaled drop can reach - a "
-                            + "weakling never drops less than this fraction of its roll.")
+                            + "weakling never drops less than this fraction of its roll. "
+                            + "Hard clamp: a datapack's drop_scaling band never falls "
+                            + "below it.")
                     .defineInRange(DROP_SCALING_MIN_KEY, 0.25D, 0.0D, 1.0D);
 
-    /** The scaling multiplier ceiling (default 4.0). */
+    /** The scaling multiplier ceiling (default 6.0). */
     public static final ForgeConfigSpec.DoubleValue DROP_SCALING_MAX =
             SERVER.comment("The highest multiplier a stat-scaled drop can reach - an "
-                            + "elite never drops more than this multiple of its roll.")
-                    .defineInRange(DROP_SCALING_MAX_KEY, 4.0D, 1.0D, 64.0D);
+                            + "elite never drops more than this multiple of its roll. "
+                            + "Hard clamp: a datapack's drop_scaling band never exceeds "
+                            + "it (default 6.0).")
+                    .defineInRange(DROP_SCALING_MAX_KEY, 6.0D, 1.0D, 64.0D);
 
     /** Per-tournament purses - the champion's payout, paid in the venue's currency. */
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TOURNAMENT_PURSES =
@@ -468,7 +472,7 @@ public final class ServerConfig {
         return DROP_SCALING_MIN.get();
     }
 
-    /** The scaling multiplier ceiling right now (live read, default 4.0). */
+    /** The scaling multiplier ceiling right now (live read, default 6.0). */
     public static double dropScalingMax() {
         return DROP_SCALING_MAX.get();
     }

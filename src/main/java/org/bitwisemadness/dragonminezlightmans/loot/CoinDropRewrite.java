@@ -578,8 +578,10 @@ public final class CoinDropRewrite {
     /**
      * The stat multiplier for the dying entity (issue #17): DragonMineZ's
      * own battle power when its systems manage the mob, vanilla health and
-     * attack otherwise, both clamped by config - and exactly 1.0 (stock)
-     * when scaling is off or the entity carries no stats at all.
+     * attack otherwise, both bounded by the effective band - the
+     * datapack's tuning inside the config clamps (issue #35) - and exactly
+     * 1.0 (stock) when scaling is off or the entity carries no stats at
+     * all.
      *
      * @param entity the dying entity
      * @return the multiplier to scale the rolled worth by
@@ -588,14 +590,15 @@ public final class CoinDropRewrite {
         if (!ServerConfig.dropStatScaling() || !(entity instanceof LivingEntity living)) {
             return 1.0D;
         }
+        DropScalingTuning.Resolved tuning = DropScalingTuning.effective();
         if (MobBattlePowerHelper.isDmzManaged(living)) {
             return DropScaling.fromBattlePower(MobBattlePowerHelper.calculate(living),
-                    ServerConfig.dropScalingMin(), ServerConfig.dropScalingMax());
+                    tuning.baseline(), tuning.stepPerDecade(), tuning.min(), tuning.max());
         }
         return DropScaling.fromVanillaStats(
                 living.getAttributeValue(Attributes.MAX_HEALTH),
                 living.getAttributeValue(Attributes.ATTACK_DAMAGE),
-                ServerConfig.dropScalingMin(), ServerConfig.dropScalingMax());
+                tuning.min(), tuning.max());
     }
 
     /** The real stack for one plan, or null when the id is not registered. */
