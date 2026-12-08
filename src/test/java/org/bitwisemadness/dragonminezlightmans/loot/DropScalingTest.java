@@ -10,8 +10,9 @@ import org.junit.jupiter.api.Test;
  * driver against the peak-human baseline of 100 (so transformations and
  * lore millions stay distinguishable instead of pinning the cap), the
  * vanilla driver weighted health over attack against a plain zombie
- * (20 health, 2 attack), and the config clamps holding both inside the
- * configured band.
+ * (20 health, 2 attack), the config clamps holding both inside the
+ * configured band, and - since issue #35 - the tunable baseline and
+ * steps-per-decade knobs with their degenerate-input fallbacks.
  */
 class DropScalingTest {
 
@@ -45,5 +46,22 @@ class DropScalingTest {
         assertEquals(MIN, DropScaling.fromVanillaStats(4.0D, 0.0D, MIN, MAX), EPSILON);
         // Degenerate inputs stay finite.
         assertEquals(MIN, DropScaling.fromVanillaStats(0.0D, -1.0D, MIN, MAX), EPSILON);
+    }
+
+    @Test
+    void baselineAndStepAreTunable() {
+        // Two steps per decade: x1.0 at the baseline, +2 per tenfold beyond.
+        assertEquals(3.0D, DropScaling.fromBattlePower(1_000, 100.0D, 2.0D, MIN, 64.0D),
+                EPSILON);
+        // A shifted baseline moves the x1.0 point with it.
+        assertEquals(1.0D, DropScaling.fromBattlePower(1_000, 1_000.0D, 1.0D, MIN, 64.0D),
+                EPSILON);
+        assertEquals(2.0D, DropScaling.fromBattlePower(10_000, 1_000.0D, 1.0D, MIN, 64.0D),
+                EPSILON);
+        // Degenerate knobs fall back to the defaults instead of dividing by zero.
+        assertEquals(1.0D, DropScaling.fromBattlePower(100, 0.0D, 1.0D, MIN, 64.0D),
+                EPSILON);
+        assertEquals(2.0D, DropScaling.fromBattlePower(1_000, 100.0D, 0.0D, MIN, 64.0D),
+                EPSILON);
     }
 }

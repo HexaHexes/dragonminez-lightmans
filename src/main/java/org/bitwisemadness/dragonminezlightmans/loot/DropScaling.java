@@ -17,13 +17,17 @@ package org.bitwisemadness.dragonminezlightmans.loot;
  * per decade beyond it - a Super Saiyan's x50 reads as roughly +1.7
  * steps, and lore-scale millions stay inside the clamp band instead of
  * collapsing every strong mob onto the ceiling. The embedded datapack
- * (issue #33) tunes the baseline and band for the pack's own power
- * numbers.</p>
+ * (issue #35, {@link DropScalingTuning}) tunes the baseline, the steps
+ * per decade and the band for the pack's own power numbers - the band
+ * always bounded by the config clamps.</p>
  */
 public final class DropScaling {
 
     /** Battle power that maps to x1.0 - the series' peak-human scale. */
     public static final double BATTLE_POWER_BASELINE = 100.0;
+
+    /** Curve steps per decade of power - today's one (issue #35). */
+    public static final double DEFAULT_STEP_PER_DECADE = 1.0;
 
     /** Weight of health in the vanilla driver: a mob's bulk dominates. */
     private static final double HEALTH_WEIGHT = 0.7;
@@ -42,7 +46,9 @@ public final class DropScaling {
 
     /**
      * The multiplier for a DMZ-managed mob from its battle power: x1.0 at
-     * the peak-human baseline, one step per tenfold beyond it, clamped.
+     * the peak-human baseline, one step per tenfold beyond it, clamped -
+     * the issue #17 curve with the formula defaults, which is exactly
+     * what runs when no datapack supplies tuning.
      *
      * @param battlePower the mob's calculated battle power (&gt;= 0)
      * @param min         the configured floor
@@ -50,8 +56,32 @@ public final class DropScaling {
      * @return 1 + log10(power / 100), clamped into [min, max]
      */
     public static double fromBattlePower(long battlePower, double min, double max) {
+        return fromBattlePower(battlePower, BATTLE_POWER_BASELINE,
+                DEFAULT_STEP_PER_DECADE, min, max);
+    }
+
+    /**
+     * The same curve with the datapack's tuning (issue #35): the baseline
+     * the x1.0 point sits on and the steps gained per decade, both
+     * guarded - a non-positive or non-finite knob falls back to the
+     * default rather than dividing by zero - then clamped into [min, max]
+     * (the config clamps, which bound any datapack band).
+     *
+     * @param battlePower   the mob's calculated battle power (&gt;= 0)
+     * @param baseline      power that maps to x1.0 (&gt; 0, else 100)
+     * @param stepPerDecade curve steps per tenfold of power (&gt; 0, else 1)
+     * @param min           the effective floor
+     * @param max           the effective ceiling
+     * @return 1 + step * log10(power / baseline), clamped into [min, max]
+     */
+    public static double fromBattlePower(long battlePower, double baseline,
+            double stepPerDecade, double min, double max) {
         double power = Math.max(0.0D, battlePower);
-        return clamp(1.0D + Math.log10(power / BATTLE_POWER_BASELINE), min, max);
+        double base = baseline > 0.0D && Double.isFinite(baseline)
+                ? baseline : BATTLE_POWER_BASELINE;
+        double step = stepPerDecade > 0.0D && Double.isFinite(stepPerDecade)
+                ? stepPerDecade : DEFAULT_STEP_PER_DECADE;
+        return clamp(1.0D + step * Math.log10(power / base), min, max);
     }
 
     /**
