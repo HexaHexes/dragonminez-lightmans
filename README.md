@@ -178,7 +178,8 @@ there, with none of this mod's patching.
 Tournaments:
 
 - `tournamentPurses` (default **baba=1000000, budokai=10000000,
-  cell=5000000, otherworld=25000000**) - what a tournament champion
+  cell=5000000, otherworld=25000000, TENKAICHI=10000000,
+  TOURNAMENT_OF_POWER=10000000**) - what a tournament champion
   wins, as `id=amount` entries. The purse is paid in the venue's own
   currency - the World Tournament ring pays Zeni, a Namek arena would pay
   Dokuro - and shows on the tournament's bracket screen as a
