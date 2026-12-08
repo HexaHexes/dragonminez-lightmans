@@ -82,8 +82,8 @@ in the same hundredfold ladder the pack pays everywhere else. The entries
 merge into DragonMine Z's wish lists on every boot, appended only when
 missing, so restarts and reloads never duplicate them.
 
-**Coins stack into piles and blocks.** Both chains get Lightman's full
-storage ladder: a coinpile of any tier crafts from nine of its coins and
+**Coins stack into piles and blocks.** All three chains get Lightman's
+full storage ladder: a coinpile of any tier crafts from nine of its coins and
 breaks back into them, and four piles in a square press into a block of
 coins worth thirty-six - the stock ratios, the stock recipes, the stock
 behaviour (piles face the player and sit in water, blocks fall like

@@ -21,12 +21,12 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.bitwisemadness.dragonminezlightmans.DragonMineZLightmans;
 
 /**
- * Issue #21: every storage form crafts and uncracts through the real
- * recipe system - nine coins make a pile, a pile breaks back into nine,
- * four piles in a square make a block, a block breaks into four piles -
- * for all twenty-four forms, and all forty-eight recipe keys resolve.
- * The shipped files themselves (ratios, ids, tags, art, lang) are pinned
- * by {@code StorageFormsTest}.
+ * Issues #21 and #72: every storage form crafts and uncracts through the
+ * real recipe system - nine coins make a pile, a pile breaks back into
+ * nine, four piles in a square make a block, a block breaks into four
+ * piles - for all thirty-six forms, and all seventy-two recipe keys
+ * resolve. The shipped files themselves (ratios, ids, tags, art, lang)
+ * are pinned by {@code StorageFormsTest}.
  *
  * <p>Keep the {@code expectedTests} count in {@code build.gradle} in
  * sync with the number of {@code @GameTest} methods across this source
@@ -36,7 +36,8 @@ import org.bitwisemadness.dragonminezlightmans.DragonMineZLightmans;
 @PrefixGameTestTemplate(false)
 public final class StorageRoundTripGameTests {
 
-    private static final List<String> CHAINS = List.of("pol", "dokuro");
+    private static final List<String> CHAINS =
+            List.of("zeni", "pol", "dokuro");
     private static final List<String> TIERS = List.of(
             "copper", "iron", "gold", "emerald", "diamond", "netherite");
 

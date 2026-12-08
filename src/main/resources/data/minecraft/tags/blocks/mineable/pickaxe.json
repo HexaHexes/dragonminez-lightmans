@@ -1,5 +1,17 @@
 {
   "values": [
+    "dragonminez_lightmans:zeni_coinpile_copper",
+    "dragonminez_lightmans:zeni_coinblock_copper",
+    "dragonminez_lightmans:zeni_coinpile_iron",
+    "dragonminez_lightmans:zeni_coinblock_iron",
+    "dragonminez_lightmans:zeni_coinpile_gold",
+    "dragonminez_lightmans:zeni_coinblock_gold",
+    "dragonminez_lightmans:zeni_coinpile_emerald",
+    "dragonminez_lightmans:zeni_coinblock_emerald",
+    "dragonminez_lightmans:zeni_coinpile_diamond",
+    "dragonminez_lightmans:zeni_coinblock_diamond",
+    "dragonminez_lightmans:zeni_coinpile_netherite",
+    "dragonminez_lightmans:zeni_coinblock_netherite",
     "dragonminez_lightmans:pol_coinpile_copper",
     "dragonminez_lightmans:pol_coinblock_copper",
     "dragonminez_lightmans:pol_coinpile_iron",

@@ -11,9 +11,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * The twenty-four storage forms behind the Pol and Dokuro ladders (issue
- * #21): six tiers of coinpile and block of coins per chain, the copper
- * through netherite equivalents of Lightman's own storage blocks.
+ * The thirty-six storage forms behind this mod's three ladders (issues
+ * #21 and #72): six tiers of coinpile and block of coins per chain, the
+ * copper through netherite equivalents of Lightman's own storage blocks.
  *
  * <p>Both forms instantiate Lightman's own {@link CoinpileBlock} and
  * {@link CoinBlock} - neither is final - so the stock behaviour comes from
@@ -32,6 +32,32 @@ public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS,
                     DragonMineZLightmans.MOD_ID);
+
+    public static final RegistryObject<Block> ZENI_COINPILE_COPPER =
+            pile("zeni_coinpile_copper", MapColor.COLOR_ORANGE);
+    public static final RegistryObject<Block> ZENI_COINPILE_IRON =
+            pile("zeni_coinpile_iron", MapColor.COLOR_LIGHT_GRAY);
+    public static final RegistryObject<Block> ZENI_COINPILE_GOLD =
+            pile("zeni_coinpile_gold", MapColor.GOLD);
+    public static final RegistryObject<Block> ZENI_COINPILE_EMERALD =
+            pile("zeni_coinpile_emerald", MapColor.EMERALD);
+    public static final RegistryObject<Block> ZENI_COINPILE_DIAMOND =
+            pile("zeni_coinpile_diamond", MapColor.DIAMOND);
+    public static final RegistryObject<Block> ZENI_COINPILE_NETHERITE =
+            pile("zeni_coinpile_netherite", MapColor.COLOR_BLACK);
+
+    public static final RegistryObject<Block> ZENI_COINBLOCK_COPPER =
+            coinBlock("zeni_coinblock_copper", MapColor.COLOR_ORANGE);
+    public static final RegistryObject<Block> ZENI_COINBLOCK_IRON =
+            coinBlock("zeni_coinblock_iron", MapColor.COLOR_LIGHT_GRAY);
+    public static final RegistryObject<Block> ZENI_COINBLOCK_GOLD =
+            coinBlock("zeni_coinblock_gold", MapColor.GOLD);
+    public static final RegistryObject<Block> ZENI_COINBLOCK_EMERALD =
+            coinBlock("zeni_coinblock_emerald", MapColor.EMERALD);
+    public static final RegistryObject<Block> ZENI_COINBLOCK_DIAMOND =
+            coinBlock("zeni_coinblock_diamond", MapColor.DIAMOND);
+    public static final RegistryObject<Block> ZENI_COINBLOCK_NETHERITE =
+            coinBlock("zeni_coinblock_netherite", MapColor.COLOR_BLACK);
 
     public static final RegistryObject<Block> POL_COINPILE_COPPER =
             pile("pol_coinpile_copper", MapColor.COLOR_ORANGE);
