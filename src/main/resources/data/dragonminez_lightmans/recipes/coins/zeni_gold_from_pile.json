@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "coin_from_pile",
+  "ingredients": [
+    {
+      "item": "dragonminez_lightmans:zeni_coinpile_gold"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "dragonminez_lightmans:zeni_gold"
+  }
+}

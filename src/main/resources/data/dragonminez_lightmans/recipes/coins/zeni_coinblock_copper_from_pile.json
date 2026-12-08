@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "coin_block_from_pile",
+  "key": {
+    "x": {
+      "item": "dragonminez_lightmans:zeni_coinpile_copper"
+    }
+  },
+  "pattern": [
+    "xx",
+    "xx"
+  ],
+  "result": {
+    "item": "dragonminez_lightmans:zeni_coinblock_copper"
+  },
+  "show_notification": true
+}

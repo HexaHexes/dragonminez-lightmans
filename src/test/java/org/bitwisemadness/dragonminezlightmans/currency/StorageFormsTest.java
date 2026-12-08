@@ -22,18 +22,19 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the storage forms (issue #21) by reading everything this mod ships:
- * the forty-eight recipes with Lightman's craft ratios (nine coins per
- * pile, four piles per block, full uncraft chain), the twenty-four
- * worth-preserving loot tables, the three convention tags as exact sets,
- * the blockstates and item models that reuse Lightman's stock art, and the
- * lang names - plus a sweep asserting every referenced id stays inside the
- * Pol and Dokuro chains.
+ * Pins the storage forms (issues #21 and #72) by reading everything this
+ * mod ships: the seventy-two recipes with Lightman's craft ratios (nine
+ * coins per pile, four piles per block, full uncraft chain), the
+ * thirty-six worth-preserving loot tables, the three convention tags as
+ * exact sets, the blockstates and item models that reuse Lightman's stock
+ * art, and the lang names - plus a sweep asserting every referenced id
+ * stays inside this mod's three chains.
  */
 class StorageFormsTest {
 
     private static final String NS = "dragonminez_lightmans";
-    private static final List<String> CHAINS = List.of("pol", "dokuro");
+    private static final List<String> CHAINS =
+            List.of("zeni", "pol", "dokuro");
     private static final List<String> TIERS = List.of(
             "copper", "iron", "gold", "emerald", "diamond", "netherite");
 
@@ -175,8 +176,8 @@ class StorageFormsTest {
                 total += 4;
             }
         }
-        assertEquals(48, total, "every chain and tier ships four recipes");
-        assertEquals(48, listing("/data/" + NS + "/recipes/coins").size(),
+        assertEquals(72, total, "every chain and tier ships four recipes");
+        assertEquals(72, listing("/data/" + NS + "/recipes/coins").size(),
                 "no stray recipe files");
     }
 
@@ -207,8 +208,8 @@ class StorageFormsTest {
                 }
             }
         }
-        assertEquals(24, total, "one loot table per storage form");
-        assertEquals(24,
+        assertEquals(36, total, "one loot table per storage form");
+        assertEquals(36,
                 listing("/data/" + NS + "/loot_tables/blocks/falling")
                         .size(),
                 "no stray loot tables");
@@ -223,6 +224,8 @@ class StorageFormsTest {
                 idSet("/data/minecraft/tags/blocks/beacon_base_blocks.json"),
                 "every block of coins is a beacon base, as Lightman's are");
         Set<String> goldStorage = new LinkedHashSet<>();
+        goldStorage.add(pile("zeni", "gold"));
+        goldStorage.add(block("zeni", "gold"));
         goldStorage.add(pile("pol", "gold"));
         goldStorage.add(block("pol", "gold"));
         goldStorage.add(pile("dokuro", "gold"));
@@ -277,7 +280,7 @@ class StorageFormsTest {
                         blockItem.get("parent").getAsString());
             }
         }
-        assertEquals(24, listing("/assets/" + NS + "/blockstates").size(),
+        assertEquals(36, listing("/assets/" + NS + "/blockstates").size(),
                 "one blockstate per storage block");
     }
 
@@ -307,7 +310,7 @@ class StorageFormsTest {
     }
 
     @Test
-    void everyReferencedIdStaysInsideTheTwoChains() {
+    void everyReferencedIdStaysInsideTheThreeChains() {
         Set<String> storage = new LinkedHashSet<>();
         Set<String> coins = new LinkedHashSet<>();
         for (String file : listing("/data/" + NS + "/recipes/coins")) {
@@ -333,9 +336,9 @@ class StorageFormsTest {
             collectIds(entry, storage, coins);
         }
         assertEquals(expectedStorageIds(), storage,
-                "every storage id is one of this mod's twenty-four");
+                "every storage id is one of this mod's thirty-six");
         assertEquals(expectedCoinIds(), coins,
-                "every other referenced id is one of this mod's twelve coins");
+                "every other referenced id is one of this mod's eighteen coins");
     }
 
     private static void collectIds(JsonObject holder, Set<String> storage,

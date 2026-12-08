@@ -106,7 +106,7 @@ public final class CurrencyChains {
     }
 
     /**
-     * Adds the twelve coins and the twenty-four storage forms to Lightman's
+     * Adds the eighteen coins and the thirty-six storage forms to Lightman's
      * coin creative tab. LC's tab generator hardcodes its own items, so a
      * foreign mod's items join through this event instead - mod-bus and
      * client-only, which is why it is wired from the entry point rather

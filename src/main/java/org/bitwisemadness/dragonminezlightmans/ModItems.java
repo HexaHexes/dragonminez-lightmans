@@ -12,8 +12,9 @@ import net.minecraftforge.registries.RegistryObject;
 import org.bitwisemadness.dragonminezlightmans.currency.CurrencyChainSpec;
 
 /**
- * The twelve coin items behind the Pol and Dokuro chains (issue #5): six
- * tiers per currency, mirroring Lightman's Currency's own coin ladder.
+ * The eighteen coin items behind this mod's three chains (issues #5 and
+ * #39): six tiers per currency, mirroring Lightman's Currency's own coin
+ * ladder.
  *
  * <p>They register as Lightman's {@link CoinItem} with stock properties (a
  * full stack of 64, exactly like LC's own coins), so every
@@ -51,7 +52,32 @@ public final class ModItems {
     public static final RegistryObject<Item> DOKURO_DIAMOND = registerCoin("dokuro_diamond");
     public static final RegistryObject<Item> DOKURO_NETHERITE = registerCoin("dokuro_netherite");
 
-    // --- storage forms (issue #21): a block item per registered block -----
+    // --- storage forms (issues #21 and #72): a block item per block -----
+
+    public static final RegistryObject<Item> ZENI_COINPILE_COPPER =
+            blockItem(ModBlocks.ZENI_COINPILE_COPPER);
+    public static final RegistryObject<Item> ZENI_COINPILE_IRON =
+            blockItem(ModBlocks.ZENI_COINPILE_IRON);
+    public static final RegistryObject<Item> ZENI_COINPILE_GOLD =
+            blockItem(ModBlocks.ZENI_COINPILE_GOLD);
+    public static final RegistryObject<Item> ZENI_COINPILE_EMERALD =
+            blockItem(ModBlocks.ZENI_COINPILE_EMERALD);
+    public static final RegistryObject<Item> ZENI_COINPILE_DIAMOND =
+            blockItem(ModBlocks.ZENI_COINPILE_DIAMOND);
+    public static final RegistryObject<Item> ZENI_COINPILE_NETHERITE =
+            blockItem(ModBlocks.ZENI_COINPILE_NETHERITE);
+    public static final RegistryObject<Item> ZENI_COINBLOCK_COPPER =
+            blockItem(ModBlocks.ZENI_COINBLOCK_COPPER);
+    public static final RegistryObject<Item> ZENI_COINBLOCK_IRON =
+            blockItem(ModBlocks.ZENI_COINBLOCK_IRON);
+    public static final RegistryObject<Item> ZENI_COINBLOCK_GOLD =
+            blockItem(ModBlocks.ZENI_COINBLOCK_GOLD);
+    public static final RegistryObject<Item> ZENI_COINBLOCK_EMERALD =
+            blockItem(ModBlocks.ZENI_COINBLOCK_EMERALD);
+    public static final RegistryObject<Item> ZENI_COINBLOCK_DIAMOND =
+            blockItem(ModBlocks.ZENI_COINBLOCK_DIAMOND);
+    public static final RegistryObject<Item> ZENI_COINBLOCK_NETHERITE =
+            blockItem(ModBlocks.ZENI_COINBLOCK_NETHERITE);
 
     public static final RegistryObject<Item> POL_COINPILE_COPPER =
             blockItem(ModBlocks.POL_COINPILE_COPPER);
@@ -133,10 +159,16 @@ public final class ModItems {
      * Every storage-form item, in ladder order per chain, as suppliers so
      * the creative tab can accept them alongside the coins.
      *
-     * @return the twenty-four block item suppliers of both chains
+     * @return the thirty-six block item suppliers of all three chains
      */
     public static List<Supplier<Item>> storageItems() {
         return List.of(
+                ZENI_COINPILE_COPPER, ZENI_COINPILE_IRON, ZENI_COINPILE_GOLD,
+                ZENI_COINPILE_EMERALD, ZENI_COINPILE_DIAMOND,
+                ZENI_COINPILE_NETHERITE,
+                ZENI_COINBLOCK_COPPER, ZENI_COINBLOCK_IRON, ZENI_COINBLOCK_GOLD,
+                ZENI_COINBLOCK_EMERALD, ZENI_COINBLOCK_DIAMOND,
+                ZENI_COINBLOCK_NETHERITE,
                 POL_COINPILE_COPPER, POL_COINPILE_IRON, POL_COINPILE_GOLD,
                 POL_COINPILE_EMERALD, POL_COINPILE_DIAMOND,
                 POL_COINPILE_NETHERITE,
