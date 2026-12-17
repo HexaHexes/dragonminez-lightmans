@@ -102,6 +102,18 @@ this mod's yen-priced bridge owns those offers. Lightman's chain itself
 stays intact and re-pinned, so existing balances, the ATM and his own
 mechanisms keep working - the coins simply stop being this pack's.
 
+**Skills and techniques cost Zeni.** DragonMine Z's skill, form and
+technique purchases charge this mod's Zeni instead of training points by
+default: the stock training-point price times `zeniPerTp` (default 10, so
+a 2,000-TP skill costs 20,000 Zeni) comes out of the buyer's equipped
+wallet, with every stock rule - form locks, the nearby-master offer,
+quest-locked rows, free rows - unchanged; only the currency moves. One
+server switch owns it, `skillPaymentMode`: `zeni` (the shipped default)
+or `tp`, which restores stock training points exactly. The menus grey
+their buy buttons against the wallet balance, a wallet that cannot cover
+the price is refused with DragonMine Z's own not-enough message, and the
+money never comes from the bank.
+
 **Existing worlds, handled automatically.** Lightman's saved drop lists
 win over this mod's roster whenever they were written first, so on a
 world where Lightman's Currency ran before this mod's coin drops existed,
@@ -263,6 +275,23 @@ Money surfaces (issue #40):
   `max` band - picked up on `/reload`, in any namespace. With no such
   file the config values are the curve exactly as before. Turn it off and
   Lightman's stock roll stands untouched.
+
+Skill, form and technique prices (issue #80):
+
+- `skillPaymentMode` (default **zeni**) - what DragonMine Z's skill, form
+  and technique acquisition costs. `zeni` charges this mod's Zeni from
+  the buyer's equipped wallet at `zeniPerTp` per training point of the
+  stock price; `tp` restores DragonMine Z's stock training points
+  exactly. One server-wide switch - there is no per-player choice. Every
+  stock rule holds in both modes (form locks, the nearby-master offer,
+  race allowlists, quest-locked rows, free rows) - only the currency
+  changes - and a wallet that cannot cover the price is refused with
+  DragonMine Z's own not-enough message. Money comes from the wallet's
+  coins only, never the bank.
+- `zeniPerTp` (default **10**, range 1 to 1,000,000) - Zeni charged per
+  training point of the stock price: at the default a 2,000-TP skill
+  costs 20,000 Zeni and the 104,000-TP top superform 1,040,000, set
+  against tournament purses of 1,000,000 to 25,000,000.
 
 Trading in coins isn't optional - that's what this mod is for - and the
 humanoid roster itself lives in the
