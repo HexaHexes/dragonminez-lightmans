@@ -8,17 +8,24 @@
     "CapsuleCorpTradeMixin",
     "ChocolateChainRatioMixin",
     "ChainDisplayMixin",
+    "CreateTechniquePaymentMixin",
     "DemonTradeMixin",
+    "ImportTechniquePaymentMixin",
     "LootDropMixin",
     "NamekTradeMixin",
     "SparkingTournamentPurseMixin",
     "SparkingTradeMixin",
     "TournamentPurseMixin",
-    "WishMergeMixin"
+    "UpdateSkillC2SInvoker",
+    "WishMergeMixin",
+    "ZeniSkillPaymentMixin"
   ],
   "client": [
     "ATMMoneyInputMixin",
     "ATMPageManagerMixin",
+    "MastersSkillsZeniAffordMixin",
+    "SkillsMenuZeniAffordMixin",
+    "TechniqueDraftZeniAffordMixin",
     "TournamentPrizeLineMixin"
   ],
   "server": [],
