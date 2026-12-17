@@ -2,6 +2,7 @@ package org.bitwisemadness.dragonminezlightmans.config;
 
 import java.util.List;
 import net.minecraftforge.common.ForgeConfigSpec;
+import org.bitwisemadness.dragonminezlightmans.payment.ZeniPayment;
 
 /**
  * The mod's SERVER configuration - issue #1 lands the first two keys of the
@@ -92,6 +93,12 @@ public final class ServerConfig {
 
     /** Server key: how often the Lightman's config patch runs (default always, issue #47). */
     public static final String LIGHTMANS_PATCH_KEY = "lightmansConfigPatch";
+
+    /** Server key: what skill/form/technique acquisition costs (default zeni, issue #80). */
+    public static final String SKILL_PAYMENT_MODE_KEY = "skillPaymentMode";
+
+    /** Server key: Zeni charged per TP of price (default 10, issue #80). */
+    public static final String ZENI_PER_TP_KEY = "zeniPerTp";
 
     private static final ForgeConfigSpec.Builder SERVER = new ForgeConfigSpec.Builder();
 
@@ -371,6 +378,38 @@ public final class ServerConfig {
                     .defineInList(LIGHTMANS_PATCH_KEY, LightmansConfigPatch.DEFAULT_MODE,
                             LightmansConfigPatch.PATCH_MODES);
 
+    // --- skill/form/technique payment (issue #80) -------------------------
+
+    /**
+     * What DMZ's skill, form and technique acquisition costs (issue #80).
+     * Owner rulings: Zeni is a global server mode - no per-player choice,
+     * no client payment UI - default {@code zeni}, with {@code tp}
+     * restoring DMZ's stock training-point behaviour for every purchase.
+     * In zeni mode the stock TP price is charged as this mod's Zeni from
+     * the buyer's wallet at {@link #ZENI_PER_TP} per TP; every stock gate
+     * (form lock, nearby master, race allowlist, quest-locked rows) holds
+     * in both modes and only the currency changes.
+     */
+    public static final ForgeConfigSpec.ConfigValue<String> SKILL_PAYMENT_MODE =
+            SERVER.comment("What DragonMine Z's skill, form and technique "
+                            + "acquisition costs: \"zeni\" charges this mod's Zeni "
+                            + "from the buyer's wallet at zeniPerTp per TP of price "
+                            + "(default), \"tp\" restores stock training points.")
+                    .defineInList(SKILL_PAYMENT_MODE_KEY, ZeniPayment.MODE_ZENI,
+                            ZeniPayment.MODES);
+
+    /**
+     * Zeni per TP of price (issue #80). Owner ruling: default 10, so
+     * kiboost's 2,000-TP first rung costs 20,000 Zeni, gum_bind 90,000
+     * and the 104,000-TP top superform 1,040,000 - measured against
+     * tournament purses of 1M-25M.
+     */
+    public static final ForgeConfigSpec.IntValue ZENI_PER_TP =
+            SERVER.comment("Zeni charged per training point of a stock TP "
+                            + "price: a 2,000-TP skill costs 20,000 Zeni at the "
+                            + "default 10, the 104,000-TP top form 1,040,000.")
+                    .defineInRange(ZENI_PER_TP_KEY, 10, 1, 1_000_000);
+
     /** This mod's SERVER spec - registered as {@code dragonminez_lightmans-server.toml}. */
     public static final ForgeConfigSpec SPEC = SERVER.build();
 
@@ -490,5 +529,15 @@ public final class ServerConfig {
     /** Whether the money-wish merge runs right now (live read, default on). */
     public static boolean moneyWishesEnabled() {
         return MONEY_WISHES_ENABLED.get();
+    }
+
+    /** What skill/form/technique purchases cost right now (live read, default zeni, issue #80). */
+    public static String skillPaymentMode() {
+        return SKILL_PAYMENT_MODE.get();
+    }
+
+    /** The Zeni-per-TP rate right now (live read, default 10, issue #80). */
+    public static int zeniPerTp() {
+        return ZENI_PER_TP.get();
     }
 }
