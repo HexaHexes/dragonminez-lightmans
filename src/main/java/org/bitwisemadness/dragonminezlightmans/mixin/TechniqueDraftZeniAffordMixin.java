@@ -18,6 +18,12 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * exactly when the wallet cannot pay the Zeni price. tp mode passes
  * the real training points through.
  *
+ * <p>material mode (issue #82) also passes the real training points
+ * through: cultivation's kept {@code canAfford} injection owns this
+ * draft's decision once its price sync arrives (in every mode - the
+ * composition note on #82), and before it the stock check stands, so
+ * this redirect never second-guesses either.</p>
+ *
  * <p>Client array: the class never loads on a dedicated server.</p>
  */
 @Mixin(TechniqueDraft.class)

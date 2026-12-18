@@ -66,3 +66,17 @@ mandatory = true
 versionRange = "[1.20.1-2.3,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Optional, unlike the three above: the material payment mode (issue #82)
+# rides cultivation's published payment API, but zeni and tp modes - and
+# every other feature - run without it. Without a compatible cultivation
+# the material mode denies purchases fail-closed (MaterialPayment's probe,
+# one error log), so the pack keeps booting either way. The versionRange
+# is the compile floor in build.gradle; ordering AFTER keeps cultivation's
+# config and price sync ahead of this mod's first read.
+[[dependencies.${mod_id}]]
+modId = "dragonminez_cultivation"
+mandatory = false
+versionRange = "[1.0.0-alpha.71,)"
+ordering = "AFTER"
+side = "BOTH"

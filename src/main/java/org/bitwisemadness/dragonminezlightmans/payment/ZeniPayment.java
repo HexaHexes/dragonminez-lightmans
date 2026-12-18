@@ -27,6 +27,12 @@ import org.slf4j.Logger;
  * type's player handler, which reads the equipped wallet, and
  * {@code extractMoney} with the simulation flag tells affordability
  * without moving a coin.</p>
+ *
+ * <p>The third mode, {@link #MODE_MATERIAL} (issue #82), leaves the
+ * wallet entirely and is implemented in {@link MaterialPayment}: skill
+ * prices come from cultivation's datapack rows, forms cost nothing, and
+ * technique creation spends realm progress plus ki. This class keeps
+ * the zeni arithmetic and the mode vocabulary for all three.</p>
  */
 public final class ZeniPayment {
 
@@ -36,8 +42,17 @@ public final class ZeniPayment {
     /** Payment mode: TP prices charge as this mod's Zeni from the wallet. */
     public static final String MODE_ZENI = "zeni";
 
-    /** The two modes the config accepts (issue #80). */
-    public static final List<String> MODES = List.of(MODE_ZENI, MODE_TP);
+    /**
+     * Payment mode: skill purchases charge cultivation's datapack-priced
+     * materials, forms charge nothing, and technique creation spends
+     * realm progress plus ki (issue #82; cultivation rulings: WP4-C,
+     * cultivation#38, cultivation#1 C2).
+     */
+    public static final String MODE_MATERIAL = "material";
+
+    /** The three modes the config accepts (issues #80 and #82). */
+    public static final List<String> MODES =
+            List.of(MODE_ZENI, MODE_TP, MODE_MATERIAL);
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -47,6 +62,16 @@ public final class ZeniPayment {
     /** Whether purchases charge Zeni right now (live read, default zeni). */
     public static boolean zeniMode() {
         return MODE_ZENI.equals(ServerConfig.skillPaymentMode());
+    }
+
+    /** Whether purchases charge cultivation's materials right now (issue #82). */
+    public static boolean materialMode() {
+        return MODE_MATERIAL.equals(ServerConfig.skillPaymentMode());
+    }
+
+    /** Whether purchases keep DragonMine Z's stock training points (issue #80). */
+    public static boolean tpMode() {
+        return MODE_TP.equals(ServerConfig.skillPaymentMode());
     }
 
     /**

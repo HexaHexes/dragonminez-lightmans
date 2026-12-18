@@ -133,6 +133,19 @@ repositories {
         url = 'https://repo.spongepowered.org/repository/maven-public/'
         content { includeGroup 'org.spongepowered' }
     }
+    // GitHub Packages - dragonminez_cultivation's published artifact: the
+    // material payment API (issue #82 - API use only, no source sharing
+    // across the GPL line). CI steps carry PACKAGE_READ_TOKEN; locally the
+    // gpr.* properties in ~/.gradle/gradle.properties apply.
+    maven {
+        name = 'CultivationGitHubPackages'
+        url = uri('https://maven.pkg.github.com/HexaHexes/dragonminez-cultivation')
+        content { includeGroup 'org.bitwisemadness.dragonminezcultivation' }
+        credentials {
+            username = System.getenv('GITHUB_ACTOR') ?: project.findProperty('gpr.user')
+            password = System.getenv('PACKAGE_READ_TOKEN') ?: System.getenv('GITHUB_TOKEN') ?: project.findProperty('gpr.key')
+        }
+    }
 }
 
 // Runtime closure for the GameTest run: staged into run/mods by
@@ -173,6 +186,17 @@ dependencies {
     compileOnly fg.deobf("maven.modrinth:dragonminez:${dragonMineZVersionId}")
     compileOnly fg.deobf("curse.maven:dmzsparking-1663613:${dmzSparkingFileId}")
     compileOnly fg.deobf("curse.maven:lightmans-currency-472521:${lightmansFileId}")
+
+    // Cultivation's published payment API for material mode (issue #82):
+    // compiled against, never shipped. The pin is the deployed floor -
+    // mods.toml's versionRange matches it - and MaterialPayment's
+    // reflective probe fails closed beneath it. GAV shape is the family's
+    // (cultivation consumes overhaul's artifact the same way): the version
+    // rides with the dependency, not gradle.properties. fg.deobf keeps the
+    // resolve safe whichever mapping the publish used, like the three
+    // integration targets above.
+    def cultivationApi = 'org.bitwisemadness.dragonminezcultivation:dragonminez_cultivation:forge-1.20.1-1.0.0-alpha.71'
+    compileOnly fg.deobf(cultivationApi)
 
     // GameTest runtime: DMZ with its three mandatory dependencies (the same
     // staging quick-loot's DragonMine Z GameTests use), plus DMZ Sparking

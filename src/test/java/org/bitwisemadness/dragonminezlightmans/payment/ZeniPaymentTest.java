@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins the Zeni payment arithmetic and vocabulary (issue #80): the
- * owner's rate ruling ({@code zeniPerTp = 10}), the knob's linear
- * scaling, free and quest-locked rows never pricing money, and the two
- * mode strings the config validates against - so a drift in any of
- * them fails here before a server can ship it.
+ * Pins the Zeni payment arithmetic and vocabulary (issues #80 and
+ * #82): the owner's rate ruling ({@code zeniPerTp = 10}), the knob's
+ * linear scaling, free and quest-locked rows never pricing money, and
+ * the three mode strings the config validates against - so a drift in
+ * any of them fails here before a server can ship it.
  */
 class ZeniPaymentTest {
 
@@ -48,18 +48,24 @@ class ZeniPaymentTest {
     }
 
     @Test
-    void modeVocabularyIsTheRuledPair() {
-        assertEquals(2, ZeniPayment.MODES.size(),
-                "exactly the two modes the owner ruled");
+    void modeVocabularyIsTheRuledTrio() {
+        assertEquals(3, ZeniPayment.MODES.size(),
+                "exactly the three modes the owner ruled");
         assertTrue(ZeniPayment.MODES.contains(ZeniPayment.MODE_ZENI),
                 "zeni is a mode");
         assertTrue(ZeniPayment.MODES.contains(ZeniPayment.MODE_TP),
                 "stock tp is a mode");
+        assertTrue(ZeniPayment.MODES.contains(ZeniPayment.MODE_MATERIAL),
+                "material is a mode");
         assertEquals("zeni", ZeniPayment.MODE_ZENI,
                 "the config's zeni string");
         assertEquals("tp", ZeniPayment.MODE_TP,
                 "the config's stock string");
+        assertEquals("material", ZeniPayment.MODE_MATERIAL,
+                "the config's material string");
         assertFalse(ZeniPayment.MODE_ZENI.equals(ZeniPayment.MODE_TP),
+                "the modes are distinct");
+        assertFalse(ZeniPayment.MODE_TP.equals(ZeniPayment.MODE_MATERIAL),
                 "the modes are distinct");
     }
 }

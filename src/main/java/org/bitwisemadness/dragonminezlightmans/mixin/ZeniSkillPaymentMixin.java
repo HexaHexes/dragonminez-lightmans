@@ -5,6 +5,7 @@ import com.dragonminez.common.network.C2S.UpdateSkillC2S;
 import com.dragonminez.common.stats.StatsData;
 import com.dragonminez.common.stats.character.Resources;
 import net.minecraft.server.level.ServerPlayer;
+import org.bitwisemadness.dragonminezlightmans.payment.MaterialPayment;
 import org.bitwisemadness.dragonminezlightmans.payment.ZeniPayment;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,6 +34,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * charging earlier would take money for a refused purchase. Nothing
  * touches the wallet between the two points - one server thread - so
  * the balance check's simulation makes the later charge exact.</p>
+ *
+ * <p>Material mode (issue #82) moves the charge to the packet's own
+ * {@code isFormLocked} gate - the last site that carries the buyer on
+ * both branches - because cultivation's teaching price is an atomic
+ * check-and-remove there: the stock story lock still runs first, forms
+ * pass free (cultivation#38), a failed {@code -1} price check and a
+ * missing cultivation both deny, and {@code TeachingCosts.tryPay}
+ * charges with cultivation's own deny messages. The balance check then
+ * passes every surviving purchase through and the stock charge does
+ * nothing, so the grant paths stay byte-for-byte stock.</p>
  */
 @Mixin(value = UpdateSkillC2S.class, remap = false)
 public abstract class ZeniSkillPaymentMixin {
@@ -82,13 +93,53 @@ public abstract class ZeniSkillPaymentMixin {
         return costs;
     }
 
+    // The story-lock gate becomes material mode's payment site (#82):
+    // stock's lock runs first, forms pass free, then a failed -1 price
+    // check or a missing cultivation denies and tryPay takes the row.
+    @Redirect(method = "lambda$handle$0", remap = false, at = @At(
+            value = "INVOKE",
+            target = "Lcom/dragonminez/common/network/C2S/UpdateSkillC2S;"
+                    + "isFormLocked(Lnet/minecraft/server/level/ServerPlayer;"
+                    + "Lcom/dragonminez/common/stats/StatsData;"
+                    + "Ljava/lang/String;I)Z"))
+    private boolean zeni$gateOnPrice(ServerPlayer player, StatsData data,
+                                     String skillName, int level) {
+        boolean locked = UpdateSkillC2SInvoker.zeni$isFormLocked(
+                player, data, skillName, level);
+        if (!ZeniPayment.materialMode()) {
+            return locked;
+        }
+        if (locked) {
+            return true;
+        }
+        if (MaterialPayment.isFormSkill(skillName)) {
+            return false;
+        }
+        if (!MaterialPayment.available()) {
+            MaterialPayment.denyUnavailable();
+            return true;
+        }
+        // level is the target level on both branches (UPGRADE passes
+        // current+1, PURCHASE passes 1), so the price of getting here
+        // is the cost of level-1 - the same figure the stock reads.
+        if (UpdateSkillC2SInvoker.zeni$computeTpCost(
+                data, skillName, level - 1) < 0) {
+            return true;
+        }
+        return !MaterialPayment.tryPaySkill(player, skillName);
+    }
+
     // The stock balance check becomes a wallet simulation in zeni mode:
     // "enough training points" reads as "the wallet covers the price".
+    // Material mode already charged (or denied) at the gate above.
     @Redirect(method = "lambda$handle$0", remap = false, at = @At(
             value = "INVOKE",
             target = "Lcom/dragonminez/common/stats/character/Resources;"
                     + "getTrainingPointsExact()D"))
     private double zeni$balance(Resources resources) {
+        if (ZeniPayment.materialMode()) {
+            return Double.MAX_VALUE;
+        }
         if (!ZeniPayment.zeniMode()) {
             return resources.getTrainingPointsExact();
         }
@@ -106,12 +157,16 @@ public abstract class ZeniSkillPaymentMixin {
     }
 
     // The stock charge becomes the wallet charge; tp mode spends
-    // training points exactly as DMZ wrote it.
+    // training points exactly as DMZ wrote it. In material mode the
+    // gate above already took the price, so this charge is a no-op.
     @Redirect(method = "lambda$handle$0", remap = false, at = @At(
             value = "INVOKE",
             target = "Lcom/dragonminez/common/stats/character/Resources;"
                     + "removeTrainingPoints(F)V"))
     private void zeni$charge(Resources resources, float cost) {
+        if (ZeniPayment.materialMode()) {
+            return;
+        }
         if (!ZeniPayment.zeniMode()) {
             resources.removeTrainingPoints(cost);
             return;

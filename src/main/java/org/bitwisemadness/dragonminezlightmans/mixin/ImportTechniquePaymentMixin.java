@@ -27,6 +27,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * redirects call the original through. The fusion and 256-technique
  * capacity gates stay untouched.</p>
  *
+ * <p>Import stays on the money channel in material mode too (issue
+ * #82): import is not a cultivation-canon surface and no datapack row
+ * prices it, so material mode charges the wallet exactly as zeni mode
+ * does - only {@code tp} restores stock training points.</p>
+ *
  * <p>Static target, static state: the lambda has no instance to hang
  * fields on, and packet handling runs on the server thread, so the two
  * static fields are written and read only there.</p>
@@ -48,13 +53,14 @@ public abstract class ImportTechniquePaymentMixin {
         zeni$cost = cost;
     }
 
-    // The stock balance check becomes a wallet simulation in zeni mode.
+    // The stock balance check becomes a wallet simulation: zeni and
+    // material both charge the wallet, only tp keeps stock points.
     @Redirect(method = "lambda$handle$0", remap = false, at = @At(
             value = "INVOKE",
             target = "Lcom/dragonminez/common/stats/character/Resources;"
                     + "getTrainingPointsExact()D"))
     private static double zeni$balance(Resources resources) {
-        if (!ZeniPayment.zeniMode()) {
+        if (ZeniPayment.tpMode()) {
             return resources.getTrainingPointsExact();
         }
         long price = ZeniPayment.price(zeni$cost);
@@ -71,7 +77,7 @@ public abstract class ImportTechniquePaymentMixin {
             target = "Lcom/dragonminez/common/stats/character/Resources;"
                     + "removeTrainingPoints(F)V"))
     private static void zeni$charge(Resources resources, float cost) {
-        if (!ZeniPayment.zeniMode()) {
+        if (ZeniPayment.tpMode()) {
             resources.removeTrainingPoints(cost);
             return;
         }

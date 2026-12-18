@@ -388,13 +388,18 @@ public final class ServerConfig {
      * In zeni mode the stock TP price is charged as this mod's Zeni from
      * the buyer's wallet at {@link #ZENI_PER_TP} per TP; every stock gate
      * (form lock, nearby master, race allowlist, quest-locked rows) holds
-     * in both modes and only the currency changes.
+     * in both modes and only the currency changes. The third value,
+     * {@code material} (issue #82), charges cultivation's datapack price
+     * rows for skills, prices forms at nothing, and spends realm progress
+     * plus ki for technique creation - see {@code MaterialPayment}.
      */
     public static final ForgeConfigSpec.ConfigValue<String> SKILL_PAYMENT_MODE =
             SERVER.comment("What DragonMine Z's skill, form and technique "
                             + "acquisition costs: \"zeni\" charges this mod's Zeni "
                             + "from the buyer's wallet at zeniPerTp per TP of price "
-                            + "(default), \"tp\" restores stock training points.")
+                            + "(default), \"tp\" restores stock training points, "
+                            + "\"material\" charges cultivation's datapack-priced "
+                            + "items (forms free, creation costs realm progress + ki).")
                     .defineInList(SKILL_PAYMENT_MODE_KEY, ZeniPayment.MODE_ZENI,
                             ZeniPayment.MODES);
 
