@@ -18,7 +18,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * click gate therefore grey exactly when the wallet cannot pay the
  * Zeni price - a zeni-rich, TP-poor player (TP funds stat points) can
  * still buy, and an empty wallet denies like stock TP zero. tp mode
- * passes the real training points through.
+ * passes the real training points through. material mode (issue #82)
+ * reads "enough" everywhere: forms are free, and the server enforces
+ * the datapack row on the click the gate lets through.
  *
  * <p>Client array: the screen never loads on a dedicated server. The
  * {@code mouseClicked} selector is a vanilla override, so its redirect
@@ -50,12 +52,16 @@ public final class SkillsMenuZeniAffordMixin {
 
     /**
      * The shared afford read: stock TP in tp mode, wallet Zeni in TP
-     * units in zeni mode, and a deny when there is no local player.
+     * units in zeni mode, always enough in material mode, and a deny
+     * when there is no local player.
      *
      * @param resources the buyer's stock resources
      * @return what the stock comparison should see
      */
     private static double zeni$unitsOrStock(Resources resources) {
+        if (ZeniPayment.materialMode()) {
+            return Double.MAX_VALUE;
+        }
         if (!ZeniPayment.zeniMode()) {
             return resources.getTrainingPointsExact();
         }

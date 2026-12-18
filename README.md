@@ -108,11 +108,15 @@ default: the stock training-point price times `zeniPerTp` (default 10, so
 a 2,000-TP skill costs 20,000 Zeni) comes out of the buyer's equipped
 wallet, with every stock rule - form locks, the nearby-master offer,
 quest-locked rows, free rows - unchanged; only the currency moves. One
-server switch owns it, `skillPaymentMode`: `zeni` (the shipped default)
-or `tp`, which restores stock training points exactly. The menus grey
-their buy buttons against the wallet balance, a wallet that cannot cover
-the price is refused with DragonMine Z's own not-enough message, and the
-money never comes from the bank.
+server switch owns it, `skillPaymentMode`: `zeni` (the shipped default),
+`tp`, which restores stock training points exactly, or `material`
+(issue #82), which leaves the wallet and prices skills from cultivation's
+own datapack rows - the items come straight out of the buyer's
+inventory, forms cost nothing at all, and creating a technique spends
+cultivation's realm progress plus ki instead of anything else. The menus
+grey their buy buttons against the wallet balance, a wallet that cannot
+cover the price is refused with DragonMine Z's own not-enough message,
+and the money never comes from the bank.
 
 **Existing worlds, handled automatically.** Lightman's saved drop lists
 win over this mod's roster whenever they were written first, so on a
@@ -282,12 +286,19 @@ Skill, form and technique prices (issue #80):
   and technique acquisition costs. `zeni` charges this mod's Zeni from
   the buyer's equipped wallet at `zeniPerTp` per training point of the
   stock price; `tp` restores DragonMine Z's stock training points
-  exactly. One server-wide switch - there is no per-player choice. Every
-  stock rule holds in both modes (form locks, the nearby-master offer,
-  race allowlists, quest-locked rows, free rows) - only the currency
-  changes - and a wallet that cannot cover the price is refused with
-  DragonMine Z's own not-enough message. Money comes from the wallet's
-  coins only, never the bank.
+  exactly; `material` (issue #82) prices skills from cultivation's
+  datapack rows (`TeachingCosts` - the items leave the buyer's
+  inventory, with cultivation's own not-enough messages), costs forms
+  nothing at all, and makes technique creation spend realm progress
+  plus ki. One server-wide switch - there is no per-player choice.
+  Every stock rule holds in every mode (form locks, the nearby-master
+  offer, race allowlists, quest-locked rows, free rows) - only the
+  currency changes - and a wallet that cannot cover the price is
+  refused with DragonMine Z's own not-enough message. Money comes from
+  the wallet's coins only, never the bank. `material` reads
+  cultivation's optional dependency (`dragonminez_cultivation`): with
+  no compatible cultivation installed it denies purchases fail-closed
+  with one error log, while `zeni` and `tp` are unaffected either way.
 - `zeniPerTp` (default **10**, range 1 to 1,000,000) - Zeni charged per
   training point of the stock price: at the default a 2,000-TP skill
   costs 20,000 Zeni and the 104,000-TP top superform 1,040,000, set
